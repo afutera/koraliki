@@ -4,12 +4,24 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
+import AuthService from "@services/AuthService.js";
+import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
 
 async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   const models=fastify.mongooseModels;
-
+  //LOGOWANIE
+  fastify.post<{Body: RegisterRequest}>("/register",{schema:addUserSchema,preHandler:fastify.auth([fastify.jwtIsNotLoggedIn])},async (req, res)=>{
+      const result = await new AuthService(models["users"],fastify.jwt).register(req.body)
+      if(typeof(result)=="string") res.code(201).send({token:result})
+      else res.code(400).send(result)
+  })
+  fastify.post<{Body: LoginRequest}>("/login",{schema:loginSchema,preHandler:fastify.auth([fastify.jwtIsNotLoggedIn])},async (req, res)=>{
+      const result = await new AuthService(models["users"],fastify.jwt).login(req.body)
+      if(typeof(result)=="string") res.code(201).send({token:result})
+      else res.code(400).send({message:"Niepoprawne dane logowania."})
+  })
   //PALETY
   fastify.get('/palettes', async (req, res) => {
         const palettes=await new PaletteService(models["palettes"]).GetPaletteNames()
@@ -17,7 +29,7 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
         else res.send(palettes)
   })
   fastify.get<IdParams>('/palettes/:id', idSchema, async (req, res) => {
-        const colors=await new PaletteService(models["palettes"]).GetShortColorsFormPalette(req.params.id) //req.params ma schemat, o co mu chodzi??
+        const colors=await new PaletteService(models["palettes"]).GetShortColorsFormPalette(req.params.id)
         if(colors.length==0) res.code(400).send({message:"Brak kolorów w palecie!"})
         else res.send(colors)
   })

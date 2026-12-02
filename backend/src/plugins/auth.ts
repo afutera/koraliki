@@ -8,6 +8,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     jwtCheckButAllow: (request: any, reply: any) => void,
     jwtIsLoggedIn: (request: any, reply: any) => void,
+    jwtIsNotLoggedIn: (request: any, reply: any) => void,
     jwtIsAdmin: (request: any, reply: any) => void,
   }
   interface FastifyRequest {
@@ -25,7 +26,7 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
     var service=new AuthService(fastify.mongooseModels["users"], fastify.jwt)
     fastify.decorate('jwtCheckButAllow', async function (request, reply) {
         if (!request.raw.headers.auth) return
-        var valid=await service.MOCK_GetUserFromToken(request.raw.headers.auth)
+        var valid=await service.GetUserFromToken(request.raw.headers.auth)
         if(Error.isError(valid)) return
         else{
             request.currentUser=valid
@@ -35,10 +36,15 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
         if (!request.raw.headers.auth) {
             reply.code(401).send({error: 'Brak nagłówka'})
         }
-        var valid=await service.MOCK_GetUserFromToken(request.raw.headers.auth)
+        var valid=await service.GetUserFromToken(request.raw.headers.auth)
         if(Error.isError(valid)) reply.code(401).send(valid.message)
         else{
             request.currentUser=valid
+        }
+    })
+    fastify.decorate('jwtIsNotLoggedIn', async function (request, reply) {
+        if (request.raw.headers.auth!=undefined) {
+            reply.code(403).send({error: 'Już jesteś zalogowany'})
         }
     })
     fastify.decorate('jwtIsAdmin', async function (request, reply) {
@@ -46,7 +52,7 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
             if (!request.raw.headers.auth) {
                 reply.code(401).send({error: 'Brak nagłówka'})
             }
-            var valid=await service.MOCK_GetUserFromToken(request.raw.headers.auth)
+            var valid=await service.GetUserFromToken(request.raw.headers.auth)
             if(Error.isError(valid)) reply.code(401).send({error: valid.message})
             else request.currentUser=valid
         }

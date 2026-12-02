@@ -19,3 +19,14 @@ export interface SharedJwtUser<IdType>{
     isAdmin: boolean,
     isMainAdmin : boolean
 }
+
+export interface RegisterRequest{
+    email: string,
+    username: string,
+    password: string,
+    repeatPassword: string
+}
+export interface LoginRequest{
+    email: string,
+    password: string
+}

@@ -47,3 +47,13 @@ export const addUserSchema = {
     }
   }
 }
+export const loginSchema = {
+  body:{type:"object",
+    additionalProperties:false,
+    required:["email","password"],
+    properties:{
+        email:{type:"string"},
+        password: {type:"string"}
+    }
+  }
+}
