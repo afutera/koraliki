@@ -1,4 +1,5 @@
 import {GetAllUnits} from "@shared/interfaces/patternsizeunits.js"
+import {} from "ajv-formats"
 
 export const idSchema = {
   schema:{
@@ -41,18 +42,19 @@ export const addUserSchema = {
     required:["username","email","password","repeatPassword"],
     properties:{
         username:{type:"string",minLength:1, maxLength: 30},
-        email:{type:"string"},
+        email:{type:"string", format:"email"},
         password: passwdSchema,
         repeatPassword: passwdSchema
     }
   }
 }
+
 export const loginSchema = {
   body:{type:"object",
     additionalProperties:false,
     required:["email","password"],
     properties:{
-        email:{type:"string"},
+        email:{type:"string", format:"email"},
         password: {type:"string"}
     }
   }

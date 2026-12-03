@@ -1,6 +1,5 @@
 import "dotenv/config"
 import Fastify from "fastify"
-//nodemonowi sie nie podobaja aliasy, poprawic to pozniej
 import db from "@plugins/database.js"
 import routes from "@plugins/routes.js"
 import cors from '@fastify/cors'
@@ -8,19 +7,32 @@ import auth from "@plugins/auth.js"
 import formdata from "@fastify/multipart"
 import setupstatic, {setupDeleteJob} from "@plugins/setupStatic.js"
 import localize from "@utils/ajv-language.js"
+import ajvformats from "ajv-formats"
+import { Plugin } from "ajv"
 
 const port = parseInt(process.env.PORT ?? "3000")
 const host= process.env.HOST ?? "0.0.0.0"
 const origin = process.env.FRONT_URL ?? true
+const formats:Plugin<any> = (ajv, opts) => ajvformats.default(ajv,opts)
 
 const server=Fastify({
     logger: true,
     requestTimeout: 10000,
+    ajv: {plugins:[[formats,{formats:["email"]}]]}
 })
 
 server.setSchemaErrorFormatter((err,data)=>{
     localize(err)
-    return new Error(err.map(e=>("Pole "+e.instancePath.substring(e.instancePath.lastIndexOf("/")+1)+": "+e.message).trim()).join(", "))
+    console.log(err)
+    return new Error(err.map((e)=>{
+        let msg = e.message, field: any = ""
+        if(e.instancePath==="" && e.keyword==="required")
+        {
+            field = e.params.missingProperty;
+            msg = "pole wymagane"
+        } else msg = e.instancePath.substring(e.instancePath.lastIndexOf("/")+1)
+        return `Pole ${field}: ${msg}`.trim()
+    }).join(", "))
 })
 
 server.register(db)
