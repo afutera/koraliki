@@ -25,7 +25,6 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
     const [selectedImg, setSelectedImg] = useState<BgPicture|null>(null)
 
     const newSize = ()=>{
-        console.log("resize",containerRef.current?.offsetHeight)
         scaleRef.current=scale.scale
         if (!containerRef.current) return;
         const width = containerRef.current?.offsetWidth-4, height=containerRef.current?.offsetHeight-4;

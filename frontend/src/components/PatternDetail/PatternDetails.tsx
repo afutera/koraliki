@@ -24,7 +24,6 @@ export const PatternDetail = ()=>{
 
     const downloadDoc = (url:string)=>{
         setError("")
-        console.log(url)
         const link=document.createElement("a")
         link.href=url
         link.download=loaded.data!.pattern.title+".pdf"

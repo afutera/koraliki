@@ -7,7 +7,6 @@ import { Readable } from "stream"
 const PUBLIC_PICTURE_DIR=path.join(import.meta.dirname,"..","..","public","pictures")
 
 export function PictureFileExists(url: string){
-    console.log(url,path.dirname(url),path.basename(url),path.dirname(url)==="/pictures"||path.dirname(url)==="pictures",path.join(PUBLIC_PICTURE_DIR,path.basename(url)))
     return (path.dirname(url)==="/pictures"||path.dirname(url)==="pictures")&&fs.existsSync(path.join(PUBLIC_PICTURE_DIR,path.basename(url)))       
 }
 export async function SavePictureFile(stream: Readable, mimetype: string): Promise<string|Error>{

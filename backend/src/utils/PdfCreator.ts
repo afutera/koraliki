@@ -50,7 +50,7 @@ export default class PdfCreator{
         doc.end()
         try{
             return await getContent
-        }catch(e){console.log("blad",e);return "Błąd przy konwersji do PDF"}
+        }catch(e){return "Błąd przy konwersji do PDF"}
     }
     async Pattern2IngredientsPdf(){
         if(this.noOfBoards===undefined) return "Nie pobrano danych opisowych"
@@ -85,11 +85,10 @@ export default class PdfCreator{
         doc.end()
         try{
             return await getContent
-        }catch(e){console.log("blad",e);return "Błąd przy konwersji do PDF"}
+        }catch(e){return "Błąd przy konwersji do PDF"}
     }
     //problemy z polskimi znakami, trzeba dostarczyc obslugujaca je czcionke
     private registerFont(doc: PDFKit.PDFDocument){
-        console.log(FONT)
         doc.registerFont("FontPL",FONT,)
         doc.font("FontPL")
     }
