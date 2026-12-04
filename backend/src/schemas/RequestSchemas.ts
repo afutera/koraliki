@@ -1,5 +1,4 @@
 import {GetAllUnits} from "@shared/interfaces/patternsizeunits.js"
-import {} from "ajv-formats"
 
 export const idSchema = {
   schema:{
@@ -29,13 +28,19 @@ export const addPatternSchema = {
     }
 }
 //edycja przychodzi w stringu jako JSON i pliki osobno, walidacja nie w fastify, tylko w dekodowaniu
-/*username: {type: Schema.Types.String, required: true, unique: true},
-    email: {type: Schema.Types.String, required: true, unique: true},
-    password: {type: Schema.Types.String, required: true}, */
 const passwdSchema={
   type: "string",
-  minLength: 10
+  maxLength: 60,
+  minLength: 10, //zeby mialo inny komunikat niz strong-password
+  format: "strong-password",
 }
+export const passwordCriteria={
+  minLength: 10,
+  minUpper: 1,
+  minDigit: 1,
+  minSpecial: 1
+}
+
 export const addUserSchema = {
   body:{type:"object",
     additionalProperties:false,

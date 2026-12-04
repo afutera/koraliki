@@ -9,6 +9,8 @@ import setupstatic, {setupDeleteJob} from "@plugins/setupStatic.js"
 import localize from "@utils/ajv-language.js"
 import ajvformats from "ajv-formats"
 import { Plugin } from "ajv"
+import addStrongPasswordFormat from "ajv-formats-strong-password"
+import { passwordCriteria } from "@schemas/RequestSchemas.js"
 
 const port = parseInt(process.env.PORT ?? "3000")
 const host= process.env.HOST ?? "0.0.0.0"
@@ -18,8 +20,14 @@ const formats:Plugin<any> = (ajv, opts) => ajvformats.default(ajv,opts)
 const server=Fastify({
     logger: true,
     requestTimeout: 10000,
-    ajv: {plugins:[[formats,{formats:["email"]}]]}
+    ajv: {
+        plugins:[[formats,{formats:["email"]}]],
+        onCreate: ajv=>{
+            addStrongPasswordFormat({ajvInstance:ajv,passwordCriteria})
+        }
+    }
 })
+
 
 server.setSchemaErrorFormatter((err,data)=>{
     localize(err)
@@ -30,7 +38,10 @@ server.setSchemaErrorFormatter((err,data)=>{
         {
             field = e.params.missingProperty;
             msg = "pole wymagane"
-        } else msg = e.instancePath.substring(e.instancePath.lastIndexOf("/")+1)
+        } else if(e.params.format==="strong-password"){
+            msg="Hasło musi mieć co najmniej 1 wielka literę, 1 cyfrę i 1 znak specjalny."
+        }
+        else field = e.instancePath.substring(e.instancePath.lastIndexOf("/")+1)
         return `Pole ${field}: ${msg}`.trim()
     }).join(", "))
 })

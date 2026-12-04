@@ -19,7 +19,7 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   })
   fastify.post<{Body: LoginRequest}>("/login",{schema:loginSchema,preHandler:fastify.auth([fastify.jwtIsNotLoggedIn])},async (req, res)=>{
       const result = await new AuthService(models["users"],fastify.jwt).login(req.body)
-      if(typeof(result)=="string") res.code(201).send({token:result})
+      if(typeof(result)=="string") res.code(200).send({token:result})
       else res.code(400).send({message:"Niepoprawne dane logowania."})
   })
   //PALETY
