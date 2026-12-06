@@ -3,7 +3,7 @@ import {Link, Outlet, useLoaderData, useNavigate } from "react-router"
 import { type JwtUser } from "@interfaces/user"
 import LoginService from "@services/LoginService"
 
-const MainLayout = ()=>{ 
+const Layout = ({withLogin}:{withLogin: boolean})=>{ 
     const [user,setUser] = useState(useLoaderData<JwtUser|undefined>())
     const nav = useNavigate()
 
@@ -22,7 +22,8 @@ const MainLayout = ()=>{
         <ul className="navbar-nav flex-grow-1">
             <li className="nav-item"><Link className="nav-link" to="/galeria">Galeria</Link></li>
             <li className="nav-item"><Link className="nav-link" to="/edytor">Stwórz wzór</Link></li>
-            {user ? <li className="nav-item dropdown ms-auto">
+            {withLogin ? 
+            (user ? <li className="nav-item dropdown ms-auto">
                 <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{user.username}</a>
                 <ul className="dropdown-menu dropdown-menu-end">
                     <li className="dropdown-item">Mój profil</li>
@@ -30,7 +31,7 @@ const MainLayout = ()=>{
                 </ul>
             </li>
             : <><li className="nav-item ms-auto" ><Link className="nav-link" to="/login">Zaloguj się</Link></li>
-            <li className="nav-item d-none d-md-block" ><Link className="nav-link" to="/register">Zarejestruj się</Link></li></>}
+            <li className="nav-item d-none d-md-block" ><Link className="nav-link" to="/register">Zarejestruj się</Link></li></>):<></>}
         </ul>
     </nav>
     <div className="content"><Outlet/></div>
@@ -38,4 +39,7 @@ const MainLayout = ()=>{
     </>)
 }
 
-export default MainLayout
+const MainLayout = ()=>{return (<Layout withLogin={true}/>)}
+const AuthLayout = ()=>{return (<Layout withLogin={false}/>)}
+
+export { MainLayout, AuthLayout}

@@ -18,8 +18,8 @@ class AuthService{
     static async hashPassword(pass: string){
         return await bcrypt.hash(pass, parseInt(process.env.SALT_ROUNDS ?? "10"))
     }
-    verifyHash(plaintext: string, hash: string){
-        return bcrypt.compare(plaintext,hash)
+    async verifyHash(plaintext: string, hash: string){
+        return await bcrypt.compare(plaintext,hash)
     }
     encodeJwt(user:UserType){
         const payload={_id:user._id,username:user.username,isAdmin:user.isAdmin,isMainAdmin:user.isMainAdmin??false}
@@ -55,7 +55,7 @@ class AuthService{
     async login(request: LoginRequest){
         const user = await this.model.findOne({email: request.email})
         if(user==null) return false
-        if(!this.verifyHash(request.password,user.password)) return false
+        if(!(await this.verifyHash(request.password,user.password))) return false
         return this.encodeJwt(user)
     }
     async setIsAdmin(editedUserId:Types.ObjectId|string, isAdmin:boolean, editingUserId: Types.ObjectId|string):Promise<{code:number,message:string}|undefined>

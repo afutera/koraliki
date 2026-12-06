@@ -7,7 +7,7 @@ import {ProfileGallery, LoadProfileGallery} from '@components/Galleries/ProfileG
 import {EditPage, EditPageLoader} from '@components/EditPage'
 import {NewImageCreator} from '@components/Editor/NewImageCreator'
 import { PaletteLoader } from '@components/Editor/EditorPaletteLoaders';
-import MainLayout from '@components/Layout/MainLayout'
+import {MainLayout, AuthLayout} from '@components/Layout/MainLayout'
 import { PatternDetail, PatternDetailLoader } from '@components/PatternDetail/PatternDetails';
 import RegisterForm  from '@components/Login/RegisterForm';
 import LoginForm  from '@components/Login/LoginForm';
@@ -22,9 +22,14 @@ const router=createBrowserRouter([{
     {path:"/galeria/:id", Component: PatternDetail, loader: PatternDetailLoader},
     {path:"/edytor/:id", Component: EditPage, loader: async (req)=>{RedirectIfNotLoggedIn();  return await EditPageLoader(req)},},
     {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},
+  ]
+},{
+  Component: AuthLayout,
+  children:[
     { path: "/register", Component: RegisterForm},
     { path: "/login", Component: LoginForm}
   ]
-}])
+},
+])
 
 export default router

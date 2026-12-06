@@ -5,11 +5,12 @@ const TOKEN_COOKIE_NAME='koraliki_token'
 const EXP_COOKIE_NAME='koraliki_token_exp'
 
 export default class TokenCookie{
-    static setToken(token: string){
+    static async setToken(token: string){
         const decodedToken=jwtDecode(token)
-        document.cookie = TOKEN_COOKIE_NAME+`=${token}`+(decodedToken.exp ? `; expires=${new Date(decodedToken.exp*1000).toUTCString()}`:"")+"; path=/;"
-        if(decodedToken.exp) document.cookie = EXP_COOKIE_NAME+`=${decodedToken.exp}; expires=${decodedToken.exp*1000}; path=/;`
-        else document.cookie = EXP_COOKIE_NAME+`=; expires=${new Date(0).toUTCString()}`
+        const expires = decodedToken.exp!=undefined ? new Date(decodedToken.exp*1000).toUTCString():""
+        document.cookie = TOKEN_COOKIE_NAME+`=${token}`+(decodedToken.exp!=undefined ? `; expires=${expires}`:"")+"; path=/;"
+        if(decodedToken.exp) document.cookie = EXP_COOKIE_NAME+`=${decodedToken.exp}; expires=${expires}; path=/;`
+        else document.cookie = EXP_COOKIE_NAME+`=; expires=${new Date(0).toUTCString()};`
     }
     static removeToken(){
         document.cookie = TOKEN_COOKIE_NAME+`=; expires=${new Date(0).toUTCString()}`
