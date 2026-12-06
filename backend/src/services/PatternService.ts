@@ -39,6 +39,7 @@ class PatternService{
         const order = searchOptions.sort===undefined ? -1:1
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
         const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
+        if(pageCount==0) return {pageCount, pageNo: 0, results: []}
         if(page>pageCount) page=pageCount
         const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE}).lean()
         .populate([{path:'author',select:'username'}])
@@ -46,6 +47,7 @@ class PatternService{
             var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
+            //@ts-ignore
              return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany"}})}));
         return results
     }
@@ -63,6 +65,7 @@ class PatternService{
         const order = searchOptions.sort===undefined ? -1:1
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
         const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
+        if(pageCount==0) return {pageCount, pageNo: 0, results: []}
         if(page>pageCount) page=pageCount
         const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE})
         .populate([{path:'author',select:'username'}]).lean()
@@ -70,6 +73,7 @@ class PatternService{
             var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
+            //@ts-ignore
              return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany"}})}));
         return results
     }

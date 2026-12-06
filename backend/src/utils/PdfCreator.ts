@@ -58,6 +58,7 @@ export default class PdfCreator{
         const getContent=this.toBuffer(doc)
         this.registerFont(doc)
         const PAGESIZE = doc.page.height-doc.page.margins.bottom
+        //@ts-ignore
         const FONTSIZE= doc._fontSize;
         doc.fontSize(FONTSIZE*1.5).text(`Lista elementów wzoru "${this.pattern.title}"`).fontSize(FONTSIZE)
         doc.text(`Autor: ${this.pattern.authorName}`)
@@ -130,7 +131,9 @@ export default class PdfCreator{
             doc.moveTo(BEAD_SIZE*(i+1),start+BEAD_SIZE).lineTo(BEAD_SIZE*(i+1),start+BEAD_SIZE*(PAGE_HEIGHT_BEADS+2)).stroke()
         }
         const startX = (rowNo-1)*PAGE_HEIGHT_BEADS, startY = (colNo-1)*PAGE_WIDTH_BEADS
+        //@ts-ignore
         doc.text((startX).toString(),0,start+BEAD_SIZE*1.5,{rotation:90})
+        //@ts-ignore
         for(let i=10-startX%10;i<PAGE_HEIGHT_BEADS+1;i+=10) doc.text((i+startX).toString(),0,start+BEAD_SIZE*(i+1.5),{rotation:90})
         doc.text((startY).toString(),BEAD_SIZE,start)
         for(let i=10-startY%10;i<PAGE_WIDTH_BEADS+1;i+=10) doc.text((i+startY).toString(),BEAD_SIZE*(i+0.5),start)

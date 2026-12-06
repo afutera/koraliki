@@ -43,6 +43,7 @@ export const ProfileGallery = ()=>{
     return (<div className="Gallery container-fluid">
         <div className="row justify-content-center"><p className="pageControl">Strona {results.pageNo} z {results.pageCount}</p></div>
         <div className="row justify-content-start mx-3">{
+            results.results.length==0 && error==="" ? <p>Nic tu jeszcze nie ma.</p>:
             results.results.map(x=>
                 <MyPatternThumbnail key={"pattern_"+x._id} pattern={x} onDelete={onDelete} onCopy={onCopy}/>
             )

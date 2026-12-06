@@ -9,10 +9,10 @@ export type ModalArgs={
 export class ModalControl{
   modal: bootstrap.Modal;
   constructor(id: string){
-      this.modal=new bootstrap.Modal((document.getElementById(id)))
+      this.modal=new bootstrap.Modal((document.getElementById(id)!))
   }
   show(){ this.modal.show()}
-  close() {this.modal.close()}
+  close() {this.modal.hide()}
   toggle() {this.modal.toggle()}
 
   //czasem tlo sie nie zamyka, jesli react-router nawiguje na zamknieciu
@@ -22,16 +22,17 @@ export class ModalControl{
         document.getElementsByClassName("modal-backdrop")?.item(0)?.remove();
   }
   forceToggle(){
+    //@ts-ignore
     if(this.modal._isShown) this.show()
     else this.forceClose()
   }
 }
 
-
+//@ts-ignore
 import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min"
 import { useEffect } from "react"
 
-const Modal=(props:ModalArgs)=>{
+const ModalComp=(props:ModalArgs)=>{
 
     useEffect(()=>{
       if(props.getToggle!=undefined){
@@ -59,4 +60,4 @@ const Modal=(props:ModalArgs)=>{
 }
 
 
-export default Modal
+export default ModalComp

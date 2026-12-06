@@ -11,9 +11,10 @@
       "@components/*": ["./src/components/*"],
       "@interfaces/*": ["./src/interfaces/*"],
       "@services/*": ["./src/services/*"],
-      "@utils/*": ["./src/utils/*"],
+      "@myutils/*": ["./src/utils/*"],
       "@shared/*": ["../shared/*"],
     },
+    "rootDir": "..",
 
     /* Bundler mode */
     "moduleResolution": "bundler",
@@ -26,7 +27,6 @@
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]

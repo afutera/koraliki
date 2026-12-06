@@ -14,6 +14,7 @@
     "axios": "^1.20.0",
     "bootstrap": "^5.3.9",
     "image-dimensions": "^2.6.0",
+    "jwt-decode": "^4.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-konva": "^19.3.0",

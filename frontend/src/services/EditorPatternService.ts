@@ -3,6 +3,7 @@ import type { BgPictureApi, Pattern, ShortColor } from "@interfaces/pattern";
 import axios from "axios";
 import BeadObject2Map from "../utils/BeadObject2Map";
 import type { AddPatternRequest } from "@shared/interfaces/pattern";
+import TokenCookie from "../utils/TokenCookie";
 
 interface UnmappedEditPattern{
     _id: string,
@@ -21,7 +22,7 @@ interface UnmappedEditPattern{
 
 export default class EditorPatternService{
     static async GetPattern(id: string) : Promise<Pattern|BackendError|Error>{
-        const jwt='aaa'
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.get<UnmappedEditPattern>(import.meta.env.VITE_API_URL+`/patterns/${id}/foredit`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
@@ -52,7 +53,7 @@ export default class EditorPatternService{
         var formdata: FormData = new FormData(undefined,undefined)
         formdata.append("pattern",JSON.stringify({_id: pattern._id, title: pattern.title, isPublic: pattern.isPublic, colors: pattern.colors, beads: sendbeads, pictures: imgarray}))
         filearray.forEach((x,ind)=>{formdata.append(ind.toFixed(0),x[1])})
-        const jwt='aaa'
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.patch(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}`,formdata,{headers: {"auth":jwt,"Content-Type":"multipart/form-data"}})
             if(p.status===205) return true
@@ -64,7 +65,7 @@ export default class EditorPatternService{
     }
     static async AddPattern(pattern: AddPatternRequest): Promise<string|BackendError> //string to id
     {
-        const jwt="aaa"
+        const jwt=TokenCookie.getToken()
         try{
             var res=await axios.post<{_id:string}>(import.meta.env.VITE_API_URL+"/patterns",pattern,{headers:{"auth":jwt}})
             if(res.status==201 && res.data) return res.data._id

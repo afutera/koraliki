@@ -9,15 +9,21 @@ import {NewImageCreator} from '@components/Editor/NewImageCreator'
 import { PaletteLoader } from '@components/Editor/EditorPaletteLoaders';
 import MainLayout from '@components/Layout/MainLayout'
 import { PatternDetail, PatternDetailLoader } from '@components/PatternDetail/PatternDetails';
+import RegisterForm  from '@components/Login/RegisterForm';
+import LoginForm  from '@components/Login/LoginForm';
+import TokenCookie from './utils/TokenCookie';
+import { RedirectIfNotLoggedIn } from './utils/RedirectIfNotLoggedIn';
 
 const router=createBrowserRouter([{
-  Component: MainLayout,
+  Component: MainLayout, loader: TokenCookie.getUser,
   children:[
     {index:true, Component: ProfileGallery, loader: LoadProfileGallery},
     {path:"/galeria", Component: ProfileGallery, loader: LoadProfileGallery},
     {path:"/galeria/:id", Component: PatternDetail, loader: PatternDetailLoader},
-    {path:"/edytor/:id", Component: EditPage, loader: EditPageLoader},
-    {path:"/edytor", Component: NewImageCreator, loader: PaletteLoader},
+    {path:"/edytor/:id", Component: EditPage, loader: async (req)=>{RedirectIfNotLoggedIn();  return await EditPageLoader(req)},},
+    {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},
+    { path: "/register", Component: RegisterForm},
+    { path: "/login", Component: LoginForm}
   ]
 }])
 

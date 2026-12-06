@@ -2,6 +2,7 @@ import { type ShortPattern, type ShortColor } from "@interfaces/pattern"
 import axios from "axios";
 import type { BackendError } from "@interfaces/errors";
 import BeadObject2Map from "../utils/BeadObject2Map";
+import TokenCookie from "../utils/TokenCookie";
 
 interface UnmappedShortPattern{
     _id: string,
@@ -25,7 +26,6 @@ export interface GalleryResponse{
 
 
 export default class GalleryPatternService{
-    //nie bierze tokenu i uzytkownika z ciasteczek
 
     static ShortPattern2Map(x: UnmappedShortPattern): ShortPattern|undefined{
         const map=BeadObject2Map(x.beads);
@@ -39,7 +39,7 @@ export default class GalleryPatternService{
     }
 
     static async GetAllMyPatterns(): Promise<GalleryResponse|BackendError>{
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/me`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
@@ -53,7 +53,7 @@ export default class GalleryPatternService{
     }
 
     static async CopyPattern(id: string): Promise<true|BackendError>{
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${id}/copy`,{},{headers: {"auth":jwt}})
             if(p.status===201&&p.data){
@@ -66,7 +66,7 @@ export default class GalleryPatternService{
         }
     }
     static async DeletePattern(id: string): Promise<true|BackendError>{
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.delete(import.meta.env.VITE_API_URL+`/patterns/${id}`,{headers: {"auth":jwt}})
             if(p.status===204){
@@ -79,7 +79,7 @@ export default class GalleryPatternService{
         }
     }
     static async GetPatternPdf(id: string){
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.get(import.meta.env.VITE_API_URL+`/patterns/${id}/pdf`,{headers: {"auth":jwt}})
             if(p.status===200&&p.headers["Content-Type"]=="application/pdf"){

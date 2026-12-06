@@ -11,6 +11,8 @@
         },
          "typeRoots" : ["node_modules/@types"],
          "rewriteRelativeImportExtensions": true,
-         "allowImportingTsExtensions": true
+         "allowImportingTsExtensions": true,
+         "rootDir": "..",
+         "outDir": "./dist",
     }
 }

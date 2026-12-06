@@ -2,12 +2,13 @@ import { type BackendError } from "@interfaces/errors";
 import type { PatternWithBeadCount } from "@interfaces/pattern";
 import axios from "axios";
 import BO2M from "../utils/BeadObject2Map"
+import TokenCookie from "../utils/TokenCookie";
 
 //interface 
 
 export default class PatternDetailsService{
     static async GetPatternDetails(id: string): Promise<PatternWithBeadCount|BackendError>{
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.get<PatternWithBeadCount>(import.meta.env.VITE_API_URL+`/patterns/${id}/withcount`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data) {
@@ -29,11 +30,10 @@ export default class PatternDetailsService{
         return await this.GetPdfFromApi(import.meta.env.VITE_API_URL+`/patterns/${id}/ingredients`)
     }
     private static async GetPdfFromApi(url:string): Promise<string|BackendError>{
-        const jwt="aaaa"
+        const jwt=TokenCookie.getToken()
         try{
             var p= await axios.get(url,{headers: {"auth":jwt,"Accept":"application/pdf"},responseType: 'blob'})
             if(p.status===200&&p.headers["content-type"]=="application/pdf") {
-                console.log(p.data)
                 return URL.createObjectURL(p.data)
             }
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy pobieraniu pliku"}

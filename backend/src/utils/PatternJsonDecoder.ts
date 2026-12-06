@@ -75,7 +75,7 @@ export default function decode(jsonPattern: string): SavePattern|Error{
         var res: SavePattern = {_id: objPattern._id, title: objPattern.title, isPublic: objPattern.isPublic,
             colors: [], pictures: [], beads: new Map<string,number>()
         }
-        objPattern.colors.forEach(x=>{
+        objPattern.colors.forEach((x: any)=>{
             res.colors.push({name: x.name, idInPalettes: x.idInPalettes, rgb: x.rgb, needsBorder: x.needsBorder, index: x.index})
         })
         for(let key in objPattern.beads){
@@ -87,7 +87,7 @@ export default function decode(jsonPattern: string): SavePattern|Error{
         }
         var errstring=""
         var idreg = new RegExp(idRegExp)
-        objPattern.pictures.forEach(x=>{
+        objPattern.pictures.forEach((x: any)=>{
             if(x.isLocal){
                 let nr = parseInt(x.url)
                 if(isNaN(nr)) errstring+=`Nowy obraz ${x.name} nie wskazuje na żaden plik. \n`

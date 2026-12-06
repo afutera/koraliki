@@ -23,9 +23,9 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
     }
     fastify.decorateRequest("currentUser",undefined)
     fastify.register(jwt, {secret: process.env.JWT_SECRET!})
-    var service=new AuthService(fastify.mongooseModels["users"], fastify.jwt)
     fastify.decorate('jwtCheckButAllow', async function (request, reply) {
         if (!request.raw.headers.auth) return
+        const service=new AuthService(fastify.mongooseModels["users"], fastify.jwt)
         var valid=await service.GetUserFromToken(request.raw.headers.auth)
         if(Error.isError(valid)) return
         else{
@@ -36,6 +36,7 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
         if (!request.raw.headers.auth) {
             reply.code(401).send({error: 'Brak nagłówka'})
         }
+        const service=new AuthService(fastify.mongooseModels["users"], fastify.jwt)
         var valid=await service.GetUserFromToken(request.raw.headers.auth)
         if(Error.isError(valid)) reply.code(401).send(valid.message)
         else{
@@ -52,6 +53,7 @@ const authPlugin: FastifyPluginCallback = (fastify: FastifyInstance, opt: Fastif
             if (!request.raw.headers.auth) {
                 reply.code(401).send({error: 'Brak nagłówka'})
             }
+            const service=new AuthService(fastify.mongooseModels["users"], fastify.jwt)
             var valid=await service.GetUserFromToken(request.raw.headers.auth)
             if(Error.isError(valid)) reply.code(401).send({error: valid.message})
             else request.currentUser=valid
