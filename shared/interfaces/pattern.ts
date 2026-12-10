@@ -42,6 +42,7 @@ export interface SharedGalleryPattern<IdType, BeadKeyType,
 ColorType extends SharedPatternColor<IdType>> extends GenericSharedPattern<IdType,BeadKeyType,ColorType>{
     authorName: string,
     rating: number,
+    favourite?: boolean
 }
 
 export interface AddPatternRequest{

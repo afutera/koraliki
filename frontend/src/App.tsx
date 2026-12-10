@@ -3,7 +3,7 @@ import './App.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min'
 import {createBrowserRouter} from "react-router"
-import {ProfileGallery, LoadProfileGallery} from '@components/Galleries/ProfileGallery'
+import {PublicGallery, PublicPatternsLoader} from '@components/Galleries/PublicGallery'
 import {EditPage, EditPageLoader} from '@components/EditPage'
 import {NewImageCreator} from '@components/Editor/NewImageCreator'
 import { PaletteLoader } from '@components/Editor/EditorPaletteLoaders';
@@ -13,12 +13,14 @@ import RegisterForm  from '@components/Login/RegisterForm';
 import LoginForm  from '@components/Login/LoginForm';
 import TokenCookie from './utils/TokenCookie';
 import { RedirectIfNotLoggedIn } from './utils/RedirectIfNotLoggedIn';
+import { UserProfile, UserProfileLoader } from '@components/UserProfile';
 
 const router=createBrowserRouter([{
   Component: MainLayout, loader: TokenCookie.getUser,
   children:[
-    {index:true, Component: ProfileGallery, loader: LoadProfileGallery},
-    {path:"/galeria", Component: ProfileGallery, loader: LoadProfileGallery},
+    {index:true, Component: PublicGallery, loader: PublicPatternsLoader},
+    {path:"/galeria", Component: PublicGallery, loader: PublicPatternsLoader},
+    {path:"/user/:id", Component: UserProfile, loader: UserProfileLoader},
     {path:"/galeria/:id", Component: PatternDetail, loader: PatternDetailLoader},
     {path:"/edytor/:id", Component: EditPage, loader: async (req)=>{RedirectIfNotLoggedIn();  return await EditPageLoader(req)},},
     {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},

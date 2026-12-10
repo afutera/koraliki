@@ -3,6 +3,7 @@ import {GetAllUnits} from "@shared/interfaces/patternsizeunits.js"
 export const idSchema = {
   schema:{
     params:{
+      required: ["id"],
       properties:{
           id: {type: "string", pattern: "[0-9A-Fa-f]{24}"}
       }
@@ -63,4 +64,33 @@ export const loginSchema = {
         password: {type:"string"}
     }
   }
+}
+
+export const userFilterSchema = {
+    params:{
+      required: ["id"],
+      properties:{
+          id: idSchema.schema.params.properties.id
+      }
+    },
+    query:{
+      additionalProperties:false,
+      properties:{
+        page: {type:"number"},
+        title: {type:"string"},
+        sort: {type:"string"},
+        sortOrder: {type:"number"},
+        isPublic: {type:"string"},
+      }
+    }
+}
+export interface userFilterRequest{
+    Params:{id:string},
+    Querystring:{
+        page?: number,
+        title?: string,
+        sort?: string,
+        sortOrder?: number,
+        isPublic?: string
+    }
 }

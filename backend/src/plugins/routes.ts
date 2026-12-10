@@ -4,10 +4,12 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
 import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
+import UserProfileService from "@services/UserProfileService.js";
+import { UserGallerySearchParams } from "@shared/interfaces/searchParams.ts";
 
 async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   const models=fastify.mongooseModels;
@@ -22,6 +24,18 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
       if(typeof(result)=="string") res.code(200).send({token:result})
       else res.code(400).send({message:"Niepoprawne dane logowania."})
   })
+  //PROFILE UZYTKOWNIKA
+  fastify.get<IdParams>("/user/:id",{schema: idSchema.schema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+      const userService = new UserProfileService(models["users"])
+      userService.setHelpPatternService(new PatternService(models["patterns"]))
+      try{
+          const profile = await userService.getUserForView(req.params.id,req.currentUser===undefined ? undefined:req.currentUser!._id)
+          if(profile==undefined) res.code(404).send({message: "Nie znaleziono użytkownika"})
+          else res.send(profile)
+      }catch(e){
+        res.code(500).send({message: Error.isError(e) ? e.message:"Nieznany błąd serwera"})
+      }
+  })
   //PALETY
   fastify.get('/palettes', async (req, res) => {
         const palettes=await new PaletteService(models["palettes"]).GetPaletteNames()
@@ -34,16 +48,31 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
         else res.send(colors)
   })
   //WZORY
-  fastify.get<IdParams>("/patterns/all", async (req, res)=>{
-    const result = await new PatternService(models["patterns"]).GetGalleryPatterns(1,{});
+  fastify.get<IdParams>("/patterns/all", {preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+    const service = new PatternService(models["patterns"])
+    service.setUserModel(models["users"])
+    const result = await service.GetGalleryPatterns(1,{},req.currentUser===undefined ? undefined:req.currentUser!._id);
     res.send(result)
   })
   fastify.get("/patterns/user/me",{preHandler: fastify.auth([fastify.jwtIsLoggedIn])}, async (req, res)=>{
     const result = await new PatternService(models["patterns"]).GetProfilePatterns(req.currentUser!._id,req.currentUser!._id,1,{});
     res.send(result)
   })
-  fastify.get<IdParams>("/patterns/user/:id",{schema: idSchema.schema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
-    const result = await new PatternService(models["patterns"]).GetProfilePatterns(req.params.id,req.currentUser===undefined ? undefined:req.currentUser!._id,1,{});
+  fastify.get<userFilterRequest>("/patterns/user/:id",{schema: userFilterSchema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+    const {page, isPublic, sortOrder, ...other} = req.query
+    const filters: UserGallerySearchParams = {...other, sortOrder: sortOrder===undefined ? undefined:(sortOrder>0?1:-1), isPublic: isPublic==="true"?true:(isPublic==="false"?false:undefined)}
+    const service = new PatternService(models["patterns"])
+    service.setUserModel(models["users"])
+    const result = await service.GetProfilePatterns(req.params.id,req.currentUser===undefined ? undefined:req.currentUser!._id,page ?? 1,filters);
+    res.send(result)
+  })
+  fastify.get<userFilterRequest>("/patterns/user/fav/:id",{schema: userFilterSchema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+    const {page, isPublic, sortOrder, ...other} = req.query
+    const filters: UserGallerySearchParams = {...other, sortOrder: sortOrder===undefined ? undefined:(sortOrder>0?1:-1), isPublic: isPublic==="true"?true:(isPublic==="false"?false:undefined)}
+    const service = new PatternService(models["patterns"])
+    service.setUserModel(models["users"])
+    const result = await service.GetFavouritePatterns(req.params.id,req.currentUser===undefined ? undefined:req.currentUser!._id,page ?? 1,filters);
+    if(typeof(result)=="number") {res.status(result).send(); return}
     res.send(result)
   })
   fastify.post<IdParams>("/patterns/:id/copy",{schema: idSchema.schema, preHandler: fastify.auth([fastify.jwtIsLoggedIn])}, async (req,res)=>{

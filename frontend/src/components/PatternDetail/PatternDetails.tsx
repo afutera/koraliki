@@ -1,6 +1,6 @@
 import type { PatternWithBeadCount } from "@interfaces/pattern"
 import PatternDetailsService from "@services/PatternDetailsService"
-import { useLoaderData, type LoaderFunctionArgs, useNavigate } from "react-router"
+import { useLoaderData, type LoaderFunctionArgs, useNavigate, Link } from "react-router"
 import ReadOnlyCanvas from "../ReadOnlyCanvas"
 import ErrorScreen from "../ErrorScreen"
 import { isBackendError } from "@interfaces/errors"
@@ -44,7 +44,7 @@ export const PatternDetail = ()=>{
     if(loaded.isSuccess) return(<div className="d-flex flex-column flex-md-row details">
         <div className="detailPanel container-fluid m-0 col-12 col-md-4">
             <h2>Tytuł: {loaded.data!.pattern.title}</h2>
-            <div className="row"><p className="col-9 col-md-12 col-lg-9">Autor: {loaded.data!.pattern.authorName}</p>
+            <div className="row"><p className="col-9 col-md-12 col-lg-9">Autor: <Link to={"/user/"+loaded.data!.pattern.author}>{loaded.data!.pattern.authorName}</Link></p>
             <p className="col-3 col-md-12 col-lg-3 text-end text-md-start text-lg-end">&#9734;{loaded.data!.pattern.rating}</p>
             </div>
             <div className="row"><button className="btn btn-secondary col-3 col-md-10 col-lg-3 m-1 fs-6" onClick={onDownloadInstructions}>Pobierz</button>

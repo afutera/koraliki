@@ -7,7 +7,8 @@ import { SizeUnitConversion } from "@utils/SizeUnitConversion.js"
 import PaletteService from "./PaletteService.ts"
 import { SizeUnits } from "@shared/interfaces/patternsizeunits.js"
 import PdfCreator from "@utils/PdfCreator.js"
-import { pattern } from "pdfkit"
+import { UserType } from "@schemas/User.js"
+import {UserGallerySearchParams} from "@shared/interfaces/searchParams.js"
 
 
 export interface PatternsList{
@@ -23,17 +24,23 @@ export interface SavePatternRequest{
 }
 
 class PatternService{
-    static readonly PATTERNS_PER_PAGE=20
+    static readonly PATTERNS_PER_PAGE=24
     model: Model<PatternTypeInternal>
+    userModel?: Model<UserType> = undefined
     helpPaletteService?: PaletteService = undefined
 
     constructor(model: Model<PatternTypeInternal>){
         this.model=model
     }
     setPaletteService(service: PaletteService) {this.helpPaletteService=service}
-
-
-    async GetGalleryPatterns(page: number, searchOptions: any): Promise<PatternsList>{
+    setUserModel(model: Model<UserType>) {this.userModel=model}
+ 
+    async GetGalleryPatterns(page: number, searchOptions: any, loggedInUser: Types.ObjectId|string|undefined): Promise<PatternsList>{
+        let favs: Types.ObjectId[] = []
+        if(loggedInUser!=undefined){
+            const favids = await this.getFavouriteIds(loggedInUser)
+            if(typeof(favids)!=="number") favs = favids
+        }
         if(page<1) page=1
         var findOptions: any = {isPublic: true}
         const order = searchOptions.sort===undefined ? -1:1
@@ -47,21 +54,59 @@ class PatternService{
             var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
+            const favourite = favs.includes(el2._id)
             //@ts-ignore
-             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany"}})}));
+             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
         return results
     }
 
-    async GetProfilePatterns(profileUser: Types.ObjectId | string, loggedInUser: Types.ObjectId|string|undefined, page: number, searchOptions: any, ): Promise<PatternsList>{
+    async GetProfilePatterns(profileUser: Types.ObjectId | string, loggedInUser: Types.ObjectId|string|undefined, page: number, searchOptions: UserGallerySearchParams): Promise<PatternsList>{
         if(typeof profileUser==="string") profileUser=new Types.ObjectId(profileUser)
         if(typeof loggedInUser==="string") loggedInUser=new Types.ObjectId(loggedInUser)
+        let favs: Types.ObjectId[] = []
+        if(loggedInUser!=undefined){
+            const favids = await this.getFavouriteIds(loggedInUser)
+            if(typeof(favids)!=="number") favs = favids
+        }
         if(page<1) page=1
         var findOptions: any = {author: profileUser}
         if(loggedInUser!==undefined && loggedInUser.equals(profileUser)){
-            if(searchOptions.isPublic!==undefined && typeof searchOptions.isPublic == "boolean") findOptions.isPublic=searchOptions.isPublic
+            if(searchOptions.isPublic!==undefined) findOptions.isPublic=searchOptions.isPublic
         }
         else findOptions.isPublic=true
-        if(searchOptions.title!==undefined) findOptions.title={"$regex":/searchOptions.title/i}
+        if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
+        const order = searchOptions.sortOrder===undefined ? -1:searchOptions.sortOrder
+        const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
+        console.log(searchOptions,findOptions)
+        const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
+        if(pageCount==0) return {pageCount, pageNo: 0, results: []}
+        if(page>pageCount) page=pageCount
+        const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE})
+        .populate([{path:'author',select:'username'}]).lean()
+        .transform(x=>({pageNo: page, pageCount, results: [...x].map(el=>{
+            var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
+            if(ratingsSum==undefined) ratingsSum=0;
+            if(ratingsCount==undefined) ratingsCount=0;
+            const favourite = favs.includes(el2._id)
+            //@ts-ignore
+             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
+        return results
+    }
+    async CountPatterns(profileUser: Types.ObjectId | string){
+        if(typeof profileUser==="string") profileUser=new Types.ObjectId(profileUser)
+        return await this.model.countDocuments({author: profileUser, isPublic: true})
+    }
+    async GetFavouritePatterns(profileUser: Types.ObjectId|string, loggedInUser: Types.ObjectId|string|undefined, page: number, searchOptions: UserGallerySearchParams): Promise<PatternsList|number>{
+        if(page<1) page=1
+        let myfavs: Types.ObjectId[] = []
+        if(loggedInUser!=undefined){
+            const favids = await this.getFavouriteIds(loggedInUser)
+            if(typeof(favids)!=="number") myfavs = favids
+        }
+        const favs = await this.getFavouriteIds(profileUser)
+        if(typeof(favs)==="number") return favs
+        var findOptions: any = {isPublic:true, _id:{"$in":favs}}
+        if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
         const order = searchOptions.sort===undefined ? -1:1
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
         const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
@@ -73,8 +118,9 @@ class PatternService{
             var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
+            const favourite = myfavs.includes(el2._id)
             //@ts-ignore
-             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany"}})}));
+             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
         return results
     }
 
@@ -232,6 +278,13 @@ class PatternService{
             await p.deleteOne()
             return 204
         }else return 403
+    }
+    private async getFavouriteIds(userId: Types.ObjectId|string): Promise<number|Types.ObjectId[]>{
+        if(this.userModel===undefined) return 500
+        if(typeof userId ==="string") userId=new Types.ObjectId(userId)
+        const user = await this.userModel.findById(userId)
+        if(user===null) return 404
+        return user.favouritePatterns
     }
 }
 

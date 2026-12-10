@@ -131,15 +131,19 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         return end+1
     }
     const Rescale = (multiplier: number, centerBead: number) =>{
-        var newscale=scale.scale*multiplier
+        let newscale=scale.scale*multiplier
         if(newscale>_pattern.height&&newscale>_pattern.width) return
         if(newscale<1){
             setScale({scale: 1, startx: 0, starty:0})
             return
         }
-        var y=Math.floor(centerBead/_pattern.width)+0.5, x=centerBead%_pattern.width+0.5
-        const startx=scale.startx + (x-scale.startx)*(1-1/multiplier), starty=scale.starty + (y-scale.starty)*(1-1/multiplier)
-        setScale({scale: newscale, startx: Math.max(Math.min(startx,_pattern.width-_pattern.width/newscale), 0), starty: Math.max(Math.min(starty,_pattern.height-_pattern.height/newscale), 0)})
+        let y=Math.floor(centerBead/_pattern.width)+0.5,
+            x=centerBead%_pattern.width+0.5
+        const startx=scale.startx + (x-scale.startx)*(1-1/multiplier), 
+            starty=scale.starty + (y-scale.starty)*(1-1/multiplier)
+        setScale({scale: newscale, 
+            startx: Math.max(Math.min(startx,_pattern.width-_pattern.width/newscale), 0), 
+            starty: Math.max(Math.min(starty,_pattern.height-_pattern.height/newscale), 0)})
     }
     const SetNewStartPoint = (x: number, y: number)=>{
         setScale({...scale, startx: x, starty:y})
@@ -283,12 +287,15 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     }
 
     return(<>
-        <Modal id="editmodal" onConfirm={()=>{modalToggle.current?.forceClose(); modal.onConfirm(); setModal(EMPTYMODAL)}} onClose={()=>{modal.onClose(); setModal(EMPTYMODAL)}} title={modal.title} text={modal.text} getToggle={(x)=>{modalToggle.current=x}}/>
+        <Modal id="editmodal" onConfirm={()=>{modalToggle.current?.forceClose(); modal.onConfirm(); setModal(EMPTYMODAL)}} onClose={()=>{modal.onClose(); setModal(EMPTYMODAL)}} 
+        title={modal.title} text={modal.text} getToggle={(x)=>{modalToggle.current=x}}/>
         <div className="editor">
             <EditPanel pattern={_pattern} activeColor={currentColor} activeTool={currentTool} activeLayer={layer}
             onChangeLayer={onChangeLayer} onAddPicture={AddPicture} onDeletePicture={DeletePicture} onSaveBtnClicked={onSave}
-            onColorChange={onColorChange} onToolChange={onToolChange} onNewColor={onColorAdded} onRename={onRename} onSetPublic={onPublic} saveStatus={saveProgress=="Done"?"Zapisano":(saveProgress=="InProgress"?"Zapisywanie...":"Niezapisane zmiany")}/>
-            <EditCanvas pattern={_pattern} layer={layer} onClickBeadLayer={onClickBead} onMouseUpDown={onMouseUpDown} scale={scale} drag={currentTool=="Drag"} imgDrag={currentTool=="ImgDrag"} imgScale={currentTool=="ImgScale"}
+            onColorChange={onColorChange} onToolChange={onToolChange} onNewColor={onColorAdded} onRename={onRename} onSetPublic={onPublic} 
+            saveStatus={saveProgress=="Done"?"Zapisano":(saveProgress=="InProgress"?"Zapisywanie...":"Niezapisane zmiany")}/>
+            <EditCanvas pattern={_pattern} layer={layer} onClickBeadLayer={onClickBead} onMouseUpDown={onMouseUpDown} scale={scale} drag={currentTool=="Drag"} 
+            imgDrag={currentTool=="ImgDrag"} imgScale={currentTool=="ImgScale"}
             onScroll={SetNewStartPoint} onImgMoved={ImgMoved}/>
         </div></>
     )

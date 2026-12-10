@@ -28,12 +28,18 @@ class AuthService{
 
     //tymczasowa metoda do testow dodawania obrazow bez zrobionej autentykacji, loguje wszystkich na pierwszego uzytkownika
     async GetUserFromToken(jwtToken: string): Promise<AuthUserInfo|Error>{
-        const decoded=this.jwt.verify<string|AuthUserInfo>(jwtToken);
-        if(typeof(decoded)==="string") return new Error(decoded)
-        decoded._id=new Types.ObjectId(decoded._id)
-        const found=await this.model.findById(decoded._id,{_id:1, username: 1, isAdmin: 1, isMainAdmin:1})
-        if(found===null) return new Error("Nie znaleziono użytkownika");
-        return {_id: found._id, username: found.username, isAdmin: found.isAdmin, isMainAdmin: found.isMainAdmin===undefined ? false:found.isMainAdmin};
+        try{
+            const decoded=this.jwt.verify<string|AuthUserInfo>(jwtToken);
+            if(typeof(decoded)==="string") return new Error(decoded)
+            decoded._id=new Types.ObjectId(decoded._id)
+            const found=await this.model.findById(decoded._id,{_id:1, username: 1, isAdmin: 1, isMainAdmin:1})
+            if(found===null) return new Error("Nie znaleziono użytkownika");
+            return {_id: found._id, username: found.username, isAdmin: found.isAdmin, isMainAdmin: found.isMainAdmin===undefined ? false:found.isMainAdmin};
+        }catch(e){
+            if(Error.isError(e)) return e
+            return new Error("Nieznany błąd walidacji")
+        }
+
     }
     async register(request: RegisterRequest): Promise<string|{field:string,message:string}>{
         if(request.password!==request.repeatPassword) return {field:"password",message:"Hasła są różne"}

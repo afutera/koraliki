@@ -22,7 +22,7 @@ const MyPatternThumbnail = ({pattern, onDelete, onCopy}: {pattern: ShortPattern,
         if(pattern._id!==undefined) nav("/galeria/"+pattern._id)
     }
 
-    return (<div className="col-5 col-md-3 col-lg-2"><div className="PatternThumbnail">
+    return (<div className="col-4 col-md-3 col-lg-2 text-center"><div className="PatternThumbnail">
         <ReadOnlyCanvas pattern={pattern}/>
         <p className="title">{pattern.title}</p>
         <span>{pattern.isPublic ? "Publiczny":"Prywatny"}</span>

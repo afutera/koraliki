@@ -6,20 +6,25 @@
     margin: 1% auto;
     border-radius: 10px;
     border: 2px solid purple;
+    max-width: 98%;
 }
 .PatternThumbnail p, .PatternThumbnail span{
     margin-top: 0;
     margin-bottom: 0;
 }
 .PatternThumbnail span{
-    width: 50%;
     display: inline-block;
 }
 .PatternThumbnail span:nth-child(even){
+    width: 24%;
     text-align: right;
 }
 .PatternThumbnail span:nth-child(odd){
+    width: 75%;
     text-align: left;
+}
+.PatternThumbnail > div{
+    width: 100%;
 }
 
 .PatternThumbnail .title{
@@ -35,4 +40,7 @@
     background-color: white;
     border: 2px solid purple;
     color: purple;
+}
+.PatternThumbnail button:disabled{
+    background-color: rgb(202, 202, 202);
 }

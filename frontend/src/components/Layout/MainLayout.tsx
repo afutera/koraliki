@@ -26,7 +26,7 @@ const Layout = ({withLogin}:{withLogin: boolean})=>{
             (user ? <li className="nav-item dropdown ms-auto">
                 <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{user.username}</a>
                 <ul className="dropdown-menu dropdown-menu-end">
-                    <li className="dropdown-item">Mój profil</li>
+                    <li className="dropdown-item"><Link to={"/user/"+user._id}>Mój profil</Link></li>
                     <li className="dropdown-item" onClick={logout}>Wyloguj</li>
                 </ul>
             </li>

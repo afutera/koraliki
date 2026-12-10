@@ -2,8 +2,7 @@ export interface SharedPublicUser<IdType>{
     _id?: IdType,
     username: string,
     description: string,
-    createdAt: Date,
-    favouritePatterns: Array<IdType>,
+    createdAt: Date
 }
 
 export interface SharedPrivateUser<IdType> extends SharedPublicUser<IdType>{
@@ -11,6 +10,7 @@ export interface SharedPrivateUser<IdType> extends SharedPublicUser<IdType>{
     password: string,
     isAdmin: boolean,
     isMainAdmin? : boolean,
+    favouritePatterns: Array<IdType>
 }
 
 export interface SharedJwtUser<IdType>{

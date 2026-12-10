@@ -55,3 +55,12 @@ label{
 .error{
     color: red;
 }
+.searchBar{
+  background-color: rgb(201, 158, 236);
+  border-radius: 5px;
+}
+.box{
+    background-color: lavender;
+    border-radius: 5px;
+    border: 2px solid rgb(97, 9, 179);
+}

@@ -1,7 +1,9 @@
 import {Schema, Types} from "mongoose";
-import {type SharedPrivateUser} from "@shared/interfaces/user.js"
+import {type SharedPrivateUser, type SharedPublicUser} from "@shared/interfaces/user.js"
 
 interface UserType extends SharedPrivateUser<Types.ObjectId> {}
+
+interface PublicUserType extends SharedPublicUser<Types.ObjectId> {}
 
 const userSchema =new Schema<UserType>({
     username: {type: Schema.Types.String, required: true, unique: true},
@@ -14,4 +16,4 @@ const userSchema =new Schema<UserType>({
     favouritePatterns: {type: [Schema.Types.ObjectId]},
 })
 
-export { userSchema, type UserType }
+export { userSchema, type UserType, type PublicUserType }

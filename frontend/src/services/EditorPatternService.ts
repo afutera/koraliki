@@ -1,7 +1,7 @@
 import type { BackendError } from "@interfaces/errors";
 import type { BgPictureApi, Pattern, ShortColor } from "@interfaces/pattern";
 import axios from "axios";
-import BeadObject2Map from "../utils/BeadObject2Map";
+import {BeadObject2Map} from "../utils/BeadObject2Map";
 import type { AddPatternRequest } from "@shared/interfaces/pattern";
 import TokenCookie from "../utils/TokenCookie";
 

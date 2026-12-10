@@ -185,7 +185,8 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         <div ref={containerRef} className="editCanvas">
         <Stage x={0} y={0} height={size.height} width={size.width} ref={stageRef} draggable={drag} onDragMove={StageDrag} onDragEnd={StageDragEnd}
         onPointerClick={onClick} onMouseDown={onMouseDown} onTouchStart={onMouseDown} onMouseUp={onMouseUp} onTouchEnd={onMouseUp} onMouseMove={onMouseMove} onTouchMove={onMouseMove} onMouseEnter={onMouseEnter}>
-            <Layer key="imageLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} scaleX={size.beadRadius*2} scaleY={size.beadRadius*2} opacity={layer=="Beads" ? 0.5:1} listening={layer=="Images"}>
+            <Layer key="imageLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} scaleX={size.beadRadius*2} scaleY={size.beadRadius*2} opacity={layer=="Beads" ? 0.5:1} 
+            listening={layer=="Images"}>
                 {pattern.pictures.map((img,i)=><ArrayImage key={img.name+i} img={img} draggable={imgDrag} getRef={x=>{imgRefs.current.set(img,x)}} setXYScale={onImgDrag} whenClicked={onImgClick}/>)}
                 {imgScale && <Transformer rotateEnabled={false} keepRatio={true} flipEnabled={false} ref={transformer}/>}
             </Layer>
