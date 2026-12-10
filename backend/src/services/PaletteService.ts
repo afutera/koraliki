@@ -17,7 +17,7 @@ class PaletteService{
             id=new ObjectId(id)
         }
         const now=new Date()
-        var palette= await this.model.aggregate([{"$match":{_id:id}},{"$project":{colors:1}}]).unwind("colors")
+        let palette= await this.model.aggregate([{"$match":{_id:id}},{"$project":{colors:1}}]).unwind("colors")
         .match({"$and":[{"$or":[{"colors.fromTime":{"$exists":false}},{"colors.fromTime":{"$lte":now}}]},{"$or":[{"colors.toTime":{"$exists":false}},{"colors.toTime":{"$gte":now}}]}]})
         .project({"colors.fromTime":0,"colors.toTime":0}).exec()
         if(palette===null) return new Array<PaletteColorType>()

@@ -37,7 +37,6 @@ export const PublicGallery = ()=>{
     }
 
     const onFav=(id: string)=>{
-        console.log("fav")
     }
 
     return (<div className="Gallery container-fluid">

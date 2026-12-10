@@ -52,14 +52,14 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         setPattern({..._pattern}) //odswiez obiekt
     }
     const DrawLine = (from: number, to: number)=>{
-        var beads=new Map(tempBeads)
+        let beads=new Map(tempBeads)
         if(from>to){
             const temp=from
             from=to
             to=temp
         }
         const fromx=from%_pattern.width, fromy=Math.floor(from/_pattern.width), tox=to%_pattern.width, toy=Math.floor(to/_pattern.width)
-        var coords = [from, to]
+        let coords = [from, to]
         if(fromy==toy)
         {
             for(let i=from+1; i<=to-1; i++) coords.push(i)
@@ -92,7 +92,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         setPattern({..._pattern, beads})
     }
     const Fill = (a: number) =>{
-        var current= _pattern.beads.get(a)
+        let current= _pattern.beads.get(a)
         if(current===undefined) current=-1
         FillRecursive(a,_pattern.beads, current,a,a)
         setSaveProgress("NotStarted")
@@ -100,7 +100,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     }   
     const FillRecursive = (a: number, beads: Map<number,number>, bgcolor: number, prevstart: number, prevend: number) =>{
         const firstinrow=a-a%_pattern.width
-        var start=a, end=a
+        let start=a, end=a
         if(bgcolor===-1)
         {
             if(beads.has(a)) return a+1
@@ -111,9 +111,9 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
             while(start-1>=firstinrow && beads.get(start-1)===bgcolor) start--;
            while(end+1<firstinrow+_pattern.width && beads.get(end+1)===bgcolor) end++;
         }
-        for(var i=start; i<=end;i++) beads.set(i,currentColor.index);
+        for(let i=start; i<=end;i++) beads.set(i,currentColor.index);
         if(a>=_pattern.width){
-            for(var i= prevstart===start-_pattern.width ? prevend+1:start-_pattern.width; i<=end-_pattern.width;) {
+            for(let i= prevstart===start-_pattern.width ? prevend+1:start-_pattern.width; i<=end-_pattern.width;) {
                 i=FillRecursive(i, beads, bgcolor,start,end)
                 if(i>=prevstart&&i<=prevend) {
                     i=prevend+1
@@ -121,7 +121,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
             }
         }
         if(a<_pattern.width*(_pattern.height-1)){
-            for(var i=prevstart===start+_pattern.width ? prevend+1:start+_pattern.width; i<=end+_pattern.width;) {
+            for(let i=prevstart===start+_pattern.width ? prevend+1:start+_pattern.width; i<=end+_pattern.width;) {
                 i=FillRecursive(i, beads, bgcolor,start,end)
                 if(i>=prevstart&&i<=prevend) {
                     i=prevend+1
@@ -149,7 +149,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         setScale({...scale, startx: x, starty:y})
     }
     const AddPicture = async (f: File)=>{
-        var dims= await imageDimensionsFromStream(f.stream())
+        let dims= await imageDimensionsFromStream(f.stream())
         if(dims===undefined) return
         const url=URL.createObjectURL(f)
         _pattern.pictures.push({

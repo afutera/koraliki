@@ -8,7 +8,7 @@ export default class EditorPaletteService{
 
     static async GetPalettes(): Promise<PaletteHeader[]|BackendError>{
         try{
-            var p= await axios.get<PaletteHeader[]>(import.meta.env.VITE_API_URL+"/palettes")
+            let p= await axios.get<PaletteHeader[]>(import.meta.env.VITE_API_URL+"/palettes")
             if(p.status===200&&p.data) return p.data
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy pobieraniu palet"}
         }catch(e){
@@ -19,7 +19,7 @@ export default class EditorPaletteService{
 
     static async GetColorsFromPalette(id: string): Promise<ShortColor[]|BackendError>{
         try{
-            var p= await axios.get<ShortColor[]>(import.meta.env.VITE_API_URL+`/palettes/${id}`)
+            let p= await axios.get<ShortColor[]>(import.meta.env.VITE_API_URL+`/palettes/${id}`)
             if(p.status===200&&p.data) return p.data.map(x=>({...x, idInPalettes: x._id??x.idInPalettes}))
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy pobieraniu kolorów"}
         }catch(e){

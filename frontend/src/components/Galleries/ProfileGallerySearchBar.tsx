@@ -25,7 +25,6 @@ export default function SearchBar({allowPrivate, onSearch}:{allowPrivate: boolea
         const criteria:UserGallerySearchParams = {sortOrder: direction, sort: orderBy}
         if(title.length>0) criteria.title=title
         if(allowPrivate && publicVal!="*") criteria.isPublic = publicVal==="true"
-        console.log(criteria)
         onSearch(criteria)
     }
 

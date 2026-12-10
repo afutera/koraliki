@@ -17,15 +17,15 @@ export const PaletteLoader = async(): Promise<PaletteHeaderLoaderData>=>{
 }
 
 export const PaletteColorsLoader = async(paletteId: string): Promise<PaletteShortColorLoaderData>=>{
-    var p= await EditorPaletteService.GetColorsFromPalette(paletteId);
+    let p= await EditorPaletteService.GetColorsFromPalette(paletteId);
     if(isBackendError(p)) return {isSuccess:false, colors: [], error: p.message}
     else return {isSuccess: true, colors: p, error: ""}
 }
 
 export const ColorPickerLoader = async(): Promise<ColorPickerLoaderData>=>{
-    var p=await PaletteLoader();
+    let p=await PaletteLoader();
     if(p.palettes.length>0&&p.palettes[0]._id!==undefined){
-        var c=await PaletteColorsLoader(p.palettes[0]._id)
+        let c=await PaletteColorsLoader(p.palettes[0]._id)
         return {...c, palettes: p.palettes}
     }
     else return {isSuccess: false, error: p.isSuccess? "Brak zdefiniowanych palet":p.error, palettes: [], colors:[]}

@@ -31,30 +31,30 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         let beadRadius= Math.min((width-rulerwidth)/pattern.width, (height-rulerwidth)/pattern.height)/2*scale.scale;
         if(beadRadius<0) beadRadius=1
         const hvisible=pattern.width*2*beadRadius+rulerwidth>width, vvisible=pattern.height*2*beadRadius+rulerwidth>height
-        var pw=width-rulerwidth, ph=height-rulerwidth
+        let pw=width-rulerwidth, ph=height-rulerwidth
         if(hvisible) ph-=scrollwidth+scrollpadding
         if(vvisible) pw-=scrollwidth+scrollpadding
         setSize({width, height, beadRadius, patternw :pw, patternh: ph})
         //Linie siatki co 1, 2, 5, 10, 20, 50...
-        var spaceBetweenLines=1
+        let spaceBetweenLines=1
         if(spaceBetweenLines*2*beadRadius<24) spaceBetweenLines=5
         while(spaceBetweenLines*2*beadRadius<24){
             if(spaceBetweenLines*beadRadius*4>=24) spaceBetweenLines*=2
             else if(spaceBetweenLines*beadRadius*10>=24) spaceBetweenLines*=5
             else spaceBetweenLines*=10
         }
-        var newGrid: Array<{axis: string, text: string, coord: number}> = []
+        let newGrid: Array<{axis: string, text: string, coord: number}> = []
         for(let i=0;i<pattern.width;i+=spaceBetweenLines) newGrid.push({axis: "x", coord: i, text: i.toString()})
         for(let i=0;i<pattern.height;i+=spaceBetweenLines) newGrid.push({axis: "y", coord: i, text: i.toString()})
         SetGrid(newGrid)
 
-        var xwrong=false, ywrong=false
+        let xwrong=false, ywrong=false
         const maxscrollx=Math.max(pattern.width-(pw)/(2*beadRadius),0)
         const maxscrolly=Math.max(pattern.height-(ph)/(2*beadRadius),0)
         if(scale.startx>maxscrollx) xwrong=true
         if(scale.starty>maxscrolly) ywrong=true
         const hlen=(width-2*scrollpadding-scrollwidth)*(pw)/(pattern.width*2*beadRadius), vlen=(height-2*scrollpadding-scrollwidth)*(ph)/(pattern.height*2*beadRadius)
-        var hpos=scale.startx/pattern.width*(width-2*scrollpadding-scrollwidth)+scrollpadding, vpos=scale.starty/pattern.height*(height-2*scrollpadding-scrollwidth)+scrollpadding
+        let hpos=scale.startx/pattern.width*(width-2*scrollpadding-scrollwidth)+scrollpadding, vpos=scale.starty/pattern.height*(height-2*scrollpadding-scrollwidth)+scrollpadding
         setScrollbar({hvisible,vvisible,hlen, vlen,hpos, vpos})
         if(xwrong || ywrong){
             onScroll(xwrong ? maxscrollx : scale.startx, ywrong ? maxscrolly : scale.starty)
@@ -153,11 +153,11 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
     }
     const StageDragEnd= ()=>{stagePos.current={x: 0, y:0}}
     const OnHScrollbarMove = (e: Konva.KonvaEventObject<DragEvent>)=>{
-        var pos=e.currentTarget.position()
+        let pos=e.currentTarget.position()
         onScroll((pos.x-scrollpadding)/(size.width-2*scrollpadding-scrollwidth)*pattern.width,scale.starty)
     }
     const OnVScrollbarMove = (e: Konva.KonvaEventObject<DragEvent>)=>{
-        var pos=e.currentTarget.position()
+        let pos=e.currentTarget.position()
         onScroll(scale.startx,(pos.y-scrollpadding)/(size.height-2*scrollpadding-scrollwidth)*pattern.height)
     }
     const onImgDrag =(i: BgPicture, x: number,y: number, scale: number)=>{

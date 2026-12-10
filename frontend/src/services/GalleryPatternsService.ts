@@ -10,7 +10,7 @@ export default class GalleryPatternService{
     static async GetAllPatterns(): Promise<GalleryResponse|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/all`,{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/all`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }
@@ -23,7 +23,7 @@ export default class GalleryPatternService{
     static async GetAllMyPatterns(): Promise<GalleryResponse|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/me`,{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/me`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }
@@ -41,7 +41,7 @@ export default class GalleryPatternService{
             if(filters.sort!==undefined) queryString+=`&sort=${encodeURI(filters.sort)}`
             if(filters.sortOrder!==undefined) queryString+=`&sortOrder=${filters.sortOrder}`
             if(filters.isPublic!==undefined) queryString+=`&isPublic=${filters.isPublic? "true":"false"}`
-            var p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/${id}`+(queryString.length>0?"?"+queryString.substring(1):""),{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/${id}`+(queryString.length>0?"?"+queryString.substring(1):""),{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }
@@ -58,7 +58,7 @@ export default class GalleryPatternService{
             if(filters.sort!==undefined) queryString+=`&sort=${encodeURI(filters.sort)}`
             if(filters.sortOrder!==undefined) queryString+=`&sortOrder=${filters.sortOrder}`
         try{
-            var p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/fav/${id}`,{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/user/fav/${id}`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }
@@ -72,7 +72,7 @@ export default class GalleryPatternService{
     static async CopyPattern(id: string): Promise<true|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${id}/copy`,{},{headers: {"auth":jwt}})
+            let p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${id}/copy`,{},{headers: {"auth":jwt}})
             if(p.status===201&&p.data){
                 return true
             }
@@ -85,7 +85,7 @@ export default class GalleryPatternService{
     static async DeletePattern(id: string): Promise<true|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.delete(import.meta.env.VITE_API_URL+`/patterns/${id}`,{headers: {"auth":jwt}})
+            let p= await axios.delete(import.meta.env.VITE_API_URL+`/patterns/${id}`,{headers: {"auth":jwt}})
             if(p.status===204){
                 return true
             }
@@ -98,7 +98,7 @@ export default class GalleryPatternService{
     static async GetPatternPdf(id: string){
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get(import.meta.env.VITE_API_URL+`/patterns/${id}/pdf`,{headers: {"auth":jwt}})
+            let p= await axios.get(import.meta.env.VITE_API_URL+`/patterns/${id}/pdf`,{headers: {"auth":jwt}})
             if(p.status===200&&p.headers["Content-Type"]=="application/pdf"){
                 return URL.createObjectURL(new Blob([p.data]))
             }

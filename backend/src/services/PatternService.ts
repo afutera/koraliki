@@ -42,7 +42,7 @@ class PatternService{
             if(typeof(favids)!=="number") favs = favids
         }
         if(page<1) page=1
-        var findOptions: any = {isPublic: true}
+        let findOptions: any = {isPublic: true}
         const order = searchOptions.sort===undefined ? -1:1
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
         const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
@@ -51,7 +51,7 @@ class PatternService{
         const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE}).lean()
         .populate([{path:'author',select:'username'}])
         .transform(x=>({pageNo: page, pageCount, results: [...x].map(el=>{
-            var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
+            let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
             const favourite = favs.includes(el2._id)
@@ -69,7 +69,7 @@ class PatternService{
             if(typeof(favids)!=="number") favs = favids
         }
         if(page<1) page=1
-        var findOptions: any = {author: profileUser}
+        let findOptions: any = {author: profileUser}
         if(loggedInUser!==undefined && loggedInUser.equals(profileUser)){
             if(searchOptions.isPublic!==undefined) findOptions.isPublic=searchOptions.isPublic
         }
@@ -77,14 +77,13 @@ class PatternService{
         if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
         const order = searchOptions.sortOrder===undefined ? -1:searchOptions.sortOrder
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
-        console.log(searchOptions,findOptions)
         const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
         if(pageCount==0) return {pageCount, pageNo: 0, results: []}
         if(page>pageCount) page=pageCount
         const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE})
         .populate([{path:'author',select:'username'}]).lean()
         .transform(x=>({pageNo: page, pageCount, results: [...x].map(el=>{
-            var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
+            let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
             const favourite = favs.includes(el2._id)
@@ -105,7 +104,7 @@ class PatternService{
         }
         const favs = await this.getFavouriteIds(profileUser)
         if(typeof(favs)==="number") return favs
-        var findOptions: any = {isPublic:true, _id:{"$in":favs}}
+        let findOptions: any = {isPublic:true, _id:{"$in":favs}}
         if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
         const order = searchOptions.sort===undefined ? -1:1
         const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
@@ -115,7 +114,7 @@ class PatternService{
         const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE})
         .populate([{path:'author',select:'username'}]).lean()
         .transform(x=>({pageNo: page, pageCount, results: [...x].map(el=>{
-            var { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
+            let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
             const favourite = myfavs.includes(el2._id)
@@ -186,7 +185,7 @@ class PatternService{
         let p = await this.model.findById(pattern);
         if(p===null) return 404
         if(p.author.equals(user)){
-            var copy=p.$clone()
+            let copy=p.$clone()
             copy.title = (copy.title.length>22 ? (copy.title.substring(0,19)+"..."):copy.title) + " - kopia"
             copy.isPublic=false
             copy.ratingsCount=0
@@ -206,7 +205,7 @@ class PatternService{
         height=SizeUnitConversion.Convert2Beads(unit,height)
         if(height>256) return new Error("Wysokość w koralikach nie może być większa od 256.")
         const now = new Date()
-        var pattern=new this.model()
+        let pattern=new this.model()
         pattern.title=title
         pattern.author=new Types.ObjectId(author)
         pattern.height=height
@@ -214,7 +213,7 @@ class PatternService{
         pattern.createdAt=pattern.updatedAt=now
         pattern.isPublic=false
         pattern.ratingsCount=pattern.ratingsSum=0
-        var colors = await this.helpPaletteService.getFirstFew(palette, 5);
+        let colors = await this.helpPaletteService.getFirstFew(palette, 5);
         pattern.colors=colors;
         await pattern.save()
         return pattern._id
@@ -227,7 +226,7 @@ class PatternService{
         const reqpattern=DecodePattern(req.patternJson)
         if(Error.isError(reqpattern)) return {code:400,err:reqpattern.message}
         req.decoded=reqpattern
-        var found=await this.model.findById(id)
+        let found=await this.model.findById(id)
         if(found===null) return {code:404,err:"Nie znaleziono obrazu"}
         if(!found.author.equals(user)) return {code:403,err:"Użytkownik nie jest autorem"}
         //usunac nieistniejace indeksy i kolory z palety

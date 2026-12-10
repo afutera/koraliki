@@ -21,7 +21,7 @@ try{
 const Palettes= mongoose.model("palettes",paletteSchema)
 const Users = mongoose.model("users",userSchema)
 const Patterns = mongoose.model("patterns", patternSchema)
-var u = await Users.findOne({isMainAdmin: true})
+let u = await Users.findOne({isMainAdmin: true})
 if(u===null){
     if(process.env.SEED_ADMIN_EMAIL===undefined || process.env.SEED_ADMIN_PASS===undefined){
       console.error("Brak danych do założenia konta administratora w .env!")
@@ -40,7 +40,7 @@ if(u===null){
 console.log("Dodano administratora głównego")
 }
 
-var paleta1 = await Palettes.findOne({name: "czarno-biała"}), paleta2 = await Palettes.findOne({name: "tęcza"});
+let paleta1 = await Palettes.findOne({name: "czarno-biała"}), paleta2 = await Palettes.findOne({name: "tęcza"});
 if(paleta1===null){
     paleta1 = await Palettes.insertOne({
     name: "czarno-biała",
@@ -105,10 +105,10 @@ console.log("Dodano paletę kolorową")
 }
 if(await Patterns.countDocuments()==0){
     console.log("Brak wzorów, dodaję przykładowe na profilu admina")
-    var b=new Map<string,number>()
+    let b=new Map<string,number>()
     //generuje dwukolorowy X
-    for(var i=0;i<256;i++){
-        for(var j=Math.max(0,i-4);j<=i;j++){
+    for(let i=0;i<256;i++){
+        for(let j=Math.max(0,i-4);j<=i;j++){
             b.set(((i)*256+j).toString(),0)
             b.set(((i)*256+255-j).toString(),1)
         }

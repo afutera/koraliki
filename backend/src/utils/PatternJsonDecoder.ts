@@ -66,13 +66,13 @@ const validate=ajv.compile(updatePatternSchema)
 
 export default function decode(jsonPattern: string): SavePattern|Error{
     try{
-    var objPattern: any
+    let objPattern: any
     try{
         objPattern=JSON.parse(jsonPattern)
     }catch(e) {if(Error.isError(e)) return e}
-    var valid = validate(objPattern)
+    let valid = validate(objPattern)
     if(valid){
-        var res: SavePattern = {_id: objPattern._id, title: objPattern.title, isPublic: objPattern.isPublic,
+        let res: SavePattern = {_id: objPattern._id, title: objPattern.title, isPublic: objPattern.isPublic,
             colors: [], pictures: [], beads: new Map<string,number>()
         }
         objPattern.colors.forEach((x: any)=>{
@@ -85,8 +85,8 @@ export default function decode(jsonPattern: string): SavePattern|Error{
             if(res.colors.findIndex(x=>x.index===objPattern.beads[key])==-1) return new Error(`Koralik na ${key} ma nieistniejący kolor`)
             res.beads.set(key,objPattern.beads[key])
         }
-        var errstring=""
-        var idreg = new RegExp(idRegExp)
+        let errstring=""
+        let idreg = new RegExp(idRegExp)
         objPattern.pictures.forEach((x: any)=>{
             if(x.isLocal){
                 let nr = parseInt(x.url)

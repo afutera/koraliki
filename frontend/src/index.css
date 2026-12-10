@@ -15,11 +15,11 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
+  font: 18px/145% let(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  color: let(--text);
+  background: let(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -55,7 +55,7 @@
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
-  border-inline: 1px solid var(--border);
+  border-inline: 1px solid let(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -68,9 +68,9 @@ body {
 
 h1,
 h2 {
-  font-family: var(--heading);
+  font-family: let(--heading);
   font-weight: 500;
-  color: var(--text-h);
+  color: let(--text-h);
 }
 
 h1 {
@@ -97,15 +97,15 @@ p {
 
 code,
 .counter {
-  font-family: var(--mono);
+  font-family: let(--mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
+  color: let(--text-h);
 }
 
 code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: let(--code-bg);
 }*/

@@ -12,7 +12,7 @@ export default class LoginService{
         const currentUser = TokenCookie.getToken() 
         if(!(currentUser===undefined)) return {field: "general", message:"Już jesteś zalogowany"}
         try{
-            var p= await axios.post<Token>(import.meta.env.VITE_API_URL+"/register",request)
+            let p= await axios.post<Token>(import.meta.env.VITE_API_URL+"/register",request)
             if(p.status===201) {
                 TokenCookie.setToken(p.data.token)
                 return p.data.token
@@ -41,7 +41,7 @@ export default class LoginService{
         const currentUser = TokenCookie.getToken() 
         if(!(currentUser===undefined)) return {success: false, message:"Już jesteś zalogowany"}
         try{
-            var p= await axios.post<Token>(import.meta.env.VITE_API_URL+"/login",request)
+            let p= await axios.post<Token>(import.meta.env.VITE_API_URL+"/login",request)
             if(p.status===200) {
                 TokenCookie.setToken(p.data.token)
                 return {success: true, message: p.data.token}

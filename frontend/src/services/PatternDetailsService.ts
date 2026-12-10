@@ -10,7 +10,7 @@ export default class PatternDetailsService{
     static async GetPatternDetails(id: string): Promise<PatternWithBeadCount|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get<PatternWithBeadCount>(import.meta.env.VITE_API_URL+`/patterns/${id}/withcount`,{headers: {"auth":jwt}})
+            let p= await axios.get<PatternWithBeadCount>(import.meta.env.VITE_API_URL+`/patterns/${id}/withcount`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data) {
                 const beads=BeadObject2Map(p.data.pattern.beads)
                 if(beads===undefined) return {statusCode: -1, message: "Niepoprawna struktura koralików"}
@@ -32,7 +32,7 @@ export default class PatternDetailsService{
     private static async GetPdfFromApi(url:string): Promise<string|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get(url,{headers: {"auth":jwt,"Accept":"application/pdf"},responseType: 'blob'})
+            let p= await axios.get(url,{headers: {"auth":jwt,"Accept":"application/pdf"},responseType: 'blob'})
             if(p.status===200&&p.headers["content-type"]=="application/pdf") {
                 return URL.createObjectURL(p.data)
             }

@@ -15,7 +15,7 @@ export default class UserProfileService{
     static async GetProfile(id: string): Promise<Profile|BackendError>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get<TempProfile>(import.meta.env.VITE_API_URL+`/user/${id}`,{headers: {"auth":jwt}})
+            let p= await axios.get<TempProfile>(import.meta.env.VITE_API_URL+`/user/${id}`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 const me=TokenCookie.getUser()
                 const date: any = p.data.user.createdAt

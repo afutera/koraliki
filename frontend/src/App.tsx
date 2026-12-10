@@ -14,9 +14,10 @@ import LoginForm  from '@components/Login/LoginForm';
 import TokenCookie from './utils/TokenCookie';
 import { RedirectIfNotLoggedIn } from './utils/RedirectIfNotLoggedIn';
 import { UserProfile, UserProfileLoader } from '@components/UserProfile';
+import { ErrorBoundary } from '@components/ErrorBoundary';
 
 const router=createBrowserRouter([{
-  Component: MainLayout, loader: TokenCookie.getUser,
+  Component: MainLayout, loader: TokenCookie.getUser, ErrorBoundary: ErrorBoundary,
   children:[
     {index:true, Component: PublicGallery, loader: PublicPatternsLoader},
     {path:"/galeria", Component: PublicGallery, loader: PublicPatternsLoader},
@@ -26,7 +27,7 @@ const router=createBrowserRouter([{
     {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},
   ]
 },{
-  Component: AuthLayout,
+  Component: AuthLayout, ErrorBoundary: ErrorBoundary,
   children:[
     { path: "/register", Component: RegisterForm},
     { path: "/login", Component: LoginForm}

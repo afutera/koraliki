@@ -24,7 +24,7 @@ export default class EditorPatternService{
     static async GetPattern(id: string) : Promise<Pattern|BackendError|Error>{
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.get<UnmappedEditPattern>(import.meta.env.VITE_API_URL+`/patterns/${id}/foredit`,{headers: {"auth":jwt}})
+            let p= await axios.get<UnmappedEditPattern>(import.meta.env.VITE_API_URL+`/patterns/${id}/foredit`,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 const beads=BeadObject2Map(p.data.beads)
                 if(beads===undefined) return new Error("Niepoprawna struktura koralików")
@@ -50,12 +50,12 @@ export default class EditorPatternService{
         const imgarray=pattern.pictures.map(i=>({...i, url: (i.isLocal ? (filearray.findIndex(x=>x[0]===i.url).toFixed(0)):i.url.replace(import.meta.env.VITE_API_URL,""))}))
         const notfound=imgarray.find(x=>x.url==="-1")
         if(notfound!==undefined) return new Error("Nie znaleziono pliku dla obrazu "+notfound.name+". Spróbuj usunąć obraz i dodać go ponownie.")
-        var formdata: FormData = new FormData(undefined,undefined)
+        let formdata: FormData = new FormData(undefined,undefined)
         formdata.append("pattern",JSON.stringify({_id: pattern._id, title: pattern.title, isPublic: pattern.isPublic, colors: pattern.colors, beads: sendbeads, pictures: imgarray}))
         filearray.forEach((x,ind)=>{formdata.append(ind.toFixed(0),x[1])})
         const jwt=TokenCookie.getToken()
         try{
-            var p= await axios.patch(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}`,formdata,{headers: {"auth":jwt,"Content-Type":"multipart/form-data"}})
+            let p= await axios.patch(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}`,formdata,{headers: {"auth":jwt,"Content-Type":"multipart/form-data"}})
             if(p.status===205) return true
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy pobieraniu wzoru"}
         }catch(e){
@@ -67,7 +67,7 @@ export default class EditorPatternService{
     {
         const jwt=TokenCookie.getToken()
         try{
-            var res=await axios.post<{_id:string}>(import.meta.env.VITE_API_URL+"/patterns",pattern,{headers:{"auth":jwt}})
+            let res=await axios.post<{_id:string}>(import.meta.env.VITE_API_URL+"/patterns",pattern,{headers:{"auth":jwt}})
             if(res.status==201 && res.data) return res.data._id
             else return {statusCode:res.status, message:"Nieznany błąd"}
         }catch(e){
