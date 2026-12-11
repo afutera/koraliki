@@ -4,12 +4,12 @@ import "./GalleryThumbnails.css"
 import { useNavigate } from "react-router"
 
 
-const PublicPatternThumbnail = ({pattern, onFav, currentUserId}: {pattern: ShortPattern, onFav: (id: string)=>void, currentUserId: string|undefined})=>{
+const PublicPatternThumbnail = ({pattern, onFav, currentUserId}: {pattern: ShortPattern, onFav: (id: string, setTo: boolean)=>void, currentUserId: string|undefined})=>{
 
     const nav=useNavigate()
 
     const onClickFav=()=>{
-        if(pattern._id!==undefined) onFav(pattern._id)
+        if(pattern._id!==undefined) onFav(pattern._id,!pattern.favourite)
     }
     const onClickOpen=()=>{
         if(pattern._id!==undefined) nav("/galeria/"+pattern._id)
@@ -21,7 +21,7 @@ const PublicPatternThumbnail = ({pattern, onFav, currentUserId}: {pattern: Short
         <span>Autor: {pattern.authorName}</span>
         <span>&#9734;{pattern.rating}</span>
         <p><button onClick={onClickOpen}>Otwórz</button><button onClick={onClickFav} title={currentUserId===pattern.author? "Nie możesz dodać własnego wzoru do ulubionych":""}
-        disabled={currentUserId===pattern.author}>{pattern.favourite ? "Usuń z ulubionych":"Dodaj do ulubionych"}</button></p>
+        disabled={currentUserId===pattern.author||currentUserId===undefined}>{pattern.favourite ? "Usuń z ulubionych":"Do ulubionych"}</button></p>
     </div></div>)
 }
 

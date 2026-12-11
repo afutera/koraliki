@@ -8,6 +8,7 @@ import PublicPatternThumbnail from "@components/GalleryThumbnails/PublicPatternT
 import PublicGallerySearchBar from "./PublicGallerySearchBar"
 import TokenCookie from "../../utils/TokenCookie"
 import { type PublicGallerySearchParams } from "@shared/interfaces/searchParams"
+import FavouriteService from "@services/FavouriteService"
 
 export type GalleryState = {isSuccess: boolean,results: GalleryResponse, error: string}
 
@@ -42,8 +43,17 @@ export const PublicGallery = ()=>{
         }
     }
 
-    const onFav=(id: string)=>{
-    }
+    const onFav =(id: string, fav: boolean)=>{
+            FavouriteService.setFavourite(id,fav).then(res=>{
+                if(res===true){
+                    const pattern = results.results.findIndex(p=>p._id===id)
+                    if(pattern!==-1) {
+                        results.results[pattern] = {...results.results[pattern], favourite: fav}
+                        setResults({...results})
+                    }
+                } else setError(res.message)
+            })
+        }
 
     const onSearch=async (params:PublicGallerySearchParams)=>{
         setCurrentFilter(params)

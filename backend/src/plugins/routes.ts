@@ -10,6 +10,7 @@ import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
 import UserProfileService from "@services/UserProfileService.js";
 import { PublicGallerySearchParams, UserGallerySearchParams } from "@shared/interfaces/searchParams.js";
+import UserInteractionService from "@services/UserInteractionService.js";
 
 async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   const models=fastify.mongooseModels;
@@ -156,6 +157,17 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
       if(result===204) res.send(undefined)
       else if(result==404) res.send({message:"Nie znaleziono obrazu"})
       else res.send({message:"Obraz innego użytkownika"})
+  })
+  //interakcje z wzorami
+  fastify.put<IdParams>("/fav/:id",{preHandler:fastify.auth([fastify.jwtIsLoggedIn])},async (req,res)=>{
+      const result = await new UserInteractionService(models["users"],models["patterns"]).addToFavourites(req.params.id,req.currentUser!._id)
+      if(result===undefined) res.status(200).send()
+      else res.status(result.errorType).send({message: result.msg})
+  })
+  fastify.put<IdParams>("/unfav/:id",{preHandler:fastify.auth([fastify.jwtIsLoggedIn])},async (req,res)=>{
+      const result = await new UserInteractionService(models["users"],models["patterns"]).removeFromFavourites(req.params.id,req.currentUser!._id)
+      if(result===undefined) res.status(200).send()
+      else res.status(result.errorType).send({message: result.msg})
   })
 }
 

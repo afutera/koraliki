@@ -41,6 +41,7 @@ class PatternService{
             const favids = await this.getFavouriteIds(loggedInUser)
             if(typeof(favids)!=="number") favs = favids
         }
+        console.log(favs)
         if(page<1) page=1
         let findOptions: any = {isPublic: true}
         if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
@@ -75,7 +76,7 @@ class PatternService{
             let { pictures, ratingsCount, ratingsSum, authorObj, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
-            const favourite = favs.includes(el2._id)
+            const favourite = (favs.find(x=>x.equals(el2._id))!==undefined)
             //@ts-ignore
              return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), authorName: authorObj.username ?? "nieznany", favourite}})}
     }
@@ -106,7 +107,7 @@ class PatternService{
             let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
-            const favourite = favs.includes(el2._id)
+            const favourite = (favs.find(x=>x.equals(el2._id))!==undefined)
             //@ts-ignore
              return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
         return results
@@ -137,7 +138,7 @@ class PatternService{
             let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
-            const favourite = myfavs.includes(el2._id)
+            const favourite = (favs.find(x=>x.equals(el2._id))!==undefined)
             //@ts-ignore
              return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
         return results

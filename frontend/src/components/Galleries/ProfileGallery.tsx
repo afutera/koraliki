@@ -9,6 +9,7 @@ import ProfileGallerySearchBar from "./ProfileGallerySearchBar"
 import type { UserGallerySearchParams } from "@shared/interfaces/searchParams"
 import PublicPatternThumbnail from "@components/GalleryThumbnails/PublicPatternThumbnail"
 import TokenCookie from "../../utils/TokenCookie"
+import FavouriteService from "@services/FavouriteService"
 
 
 export type GalleryState = {isSuccess: boolean,results: GalleryResponse, error: string}
@@ -82,8 +83,16 @@ export const ProfileGallery = ()=>{
         if(fav) LoadProfileFavGallery(params.id,1,currentFilter).then(y=>{setState(y)})
         else LoadProfileAuthorGallery(params.id,1,currentFilter).then(y=>{setState(y)})
     }
-    const onFav =(id: string)=>{
-        
+    const onFav =(id: string, fav: boolean)=>{
+        FavouriteService.setFavourite(id,fav).then(res=>{
+            if(res===true){
+                const pattern = results.results.find(p=>p._id===id)
+                if(pattern!==undefined) {
+                    pattern.favourite = fav
+                    setResults({...results})
+                }
+            } else setError(res.message)
+        })
     }
 
     return (<div className="Gallery">
@@ -94,7 +103,7 @@ export const ProfileGallery = ()=>{
         <PageControl current={results.pageNo} pageCount={results.pageCount} onChangePage={onChangePage}/>
         <div className="row justify-content-start">{
             results.results.length==0 && error==="" ? <p>Nic tu jeszcze nie ma.</p>:
-            results.results.map(x=> (isMe ?? !favTab)? 
+            results.results.map(x=> (isMe && !favTab)? 
                 <MyPatternThumbnail key={"pattern_"+x._id} pattern={x} onDelete={onDelete} onCopy={onCopy}/>
                 :<PublicPatternThumbnail key={"pattern_"+x._id} pattern={x} currentUserId={me===undefined ? undefined:me._id} onFav={onFav}/>
             )
