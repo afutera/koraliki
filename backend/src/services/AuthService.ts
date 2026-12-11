@@ -26,7 +26,6 @@ class AuthService{
         return this.jwt.sign(payload,{expiresIn:"1h"})
     }
 
-    //tymczasowa metoda do testow dodawania obrazow bez zrobionej autentykacji, loguje wszystkich na pierwszego uzytkownika
     async GetUserFromToken(jwtToken: string): Promise<AuthUserInfo|Error>{
         try{
             const decoded=this.jwt.verify<string|AuthUserInfo>(jwtToken);
