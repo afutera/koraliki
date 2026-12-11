@@ -1,6 +1,7 @@
+import { type ReactNode } from "react";
 
 export type ModalArgs={
-    title: string, text: string, id: string
+    title: string, text: string|ReactNode, id: string
     onConfirm: ()=>void,
     onClose: ()=>void,
     getToggle?: (toggle: ModalControl)=>void //przekazuje rodzicowi obiekt pozwalający otwierać/zamykać modal w JS
@@ -48,7 +49,7 @@ const ModalComp=(props:ModalArgs)=>{
         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Anuluj" onClick={props.onClose}></button>
       </div>
       <div className="modal-body">
-        <p>{props.text}</p>
+        <div>{props.text}</div>
       </div>
       <div className="modal-footer">
         <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={props.onClose}>Anuluj</button>

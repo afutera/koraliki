@@ -69,9 +69,7 @@ export const loginSchema = {
 export const userFilterSchema = {
     params:{
       required: ["id"],
-      properties:{
-          id: idSchema.schema.params.properties.id
-      }
+      properties: idSchema.schema.params.properties
     },
     query:{
       additionalProperties:false,
@@ -92,5 +90,36 @@ export interface userFilterRequest{
         sort?: string,
         sortOrder?: number,
         isPublic?: string
+    }
+}
+
+export const publicFilterSchema = {
+    querystring:{
+      additionalProperties:false,
+      properties:{
+        page: {type:"number"},
+        title: {type:"string"},
+        author: {type:"string"},
+        sort: {type:"string"},
+        sortOrder: {type:"number"},
+        maxBoards: {type:"number"},
+        minBoards: {type:"number"},
+        withColors: {type:["array","string"], items: {type:"string"}},
+        withoutColors: {type:["array","string"], items: {type:"string"}}
+      }
+    }
+}
+
+export interface publicFilterRequest{
+    Querystring:{
+        page?: number,
+        title?: string,
+        author?: string,
+        sort?: string,
+        sortOrder?: number,
+        maxBoards?: number,
+        minBoards?: number,
+        withColors?: string[],
+        withoutColors?: string[]
     }
 }

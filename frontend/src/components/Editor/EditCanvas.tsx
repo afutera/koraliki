@@ -149,7 +149,6 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         const y=Math.max(Math.min((stagePos.current.y-pos.y)/(2*size.beadRadius)+scale.starty,pattern.height-(size.patternh)/(2*size.beadRadius)),0)
         stagePos.current=pos
         e.currentTarget.setAbsolutePosition({x:0,y:0})
-        console.log((pattern.height)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius)
         onScroll(x,y)
     }
     const StageDragEnd= ()=>{stagePos.current={x: 0, y:0}}

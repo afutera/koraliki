@@ -1,12 +1,13 @@
 import {useState} from "react"
 import GalleryPatternService from "../../services/GalleryPatternsService"
 import type GalleryResponse from "@interfaces/GalleryResponse"
-import {isBackendError } from "@interfaces/errors"
-import {useLoaderData, useParams} from "react-router"
+import {isBackendError, type BackendError } from "@interfaces/errors"
+import {useLoaderData} from "react-router"
 import PageControl from "./PageControl"
 import PublicPatternThumbnail from "@components/GalleryThumbnails/PublicPatternThumbnail"
 import PublicGallerySearchBar from "./PublicGallerySearchBar"
 import TokenCookie from "../../utils/TokenCookie"
+import { type PublicGallerySearchParams } from "@shared/interfaces/searchParams"
 
 export type GalleryState = {isSuccess: boolean,results: GalleryResponse, error: string}
 
@@ -15,7 +16,7 @@ export const PublicPatternsLoader=(): Promise<GalleryState>=>{
 }
 
 const LoadPublicGallery=async (): Promise<GalleryState>=>{
-        const r=await GalleryPatternService.GetAllPatterns()
+        const r=await GalleryPatternService.GetAllPatterns(undefined,{})
         if(isBackendError(r)) {
             return {isSuccess: false, results: {pageCount: 0, pageNo: 1, results: []}, error: `Błąd ${r.statusCode} - ${r.message}`}
         }
@@ -30,19 +31,32 @@ export const PublicGallery = ()=>{
     const [error, setError] = useState<string>(loaded.error)
     const [results, setResults] = useState(loaded.results)
     const user = TokenCookie.getUser()
+    const [currentFilter,setCurrentFilter] = useState<PublicGallerySearchParams>({})
 
-    const params = useParams()
-    const setState = (x:GalleryState)=>{
-        setResults(x.results); setError(x.error)
+    const setState = (x:GalleryResponse|BackendError)=>{
+        if(isBackendError(x)){
+            setResults({results:[],pageCount:0,pageNo:0}); setError(x.message)
+        }
+        else{
+            setResults(x); setError("")
+        }
     }
 
     const onFav=(id: string)=>{
     }
 
+    const onSearch=async (params:PublicGallerySearchParams)=>{
+        setCurrentFilter(params)
+        setState(await GalleryPatternService.GetAllPatterns(1,params))
+    }
+    const onChangePage = async (page:number) =>{
+        setState(await GalleryPatternService.GetAllPatterns(page,currentFilter))
+    }
+
     return (<div className="Gallery container-fluid">
         <h2 className="text-center">Galeria</h2>
-        <PublicGallerySearchBar onSearch={()=>{}}/>
-        <PageControl current={results.pageNo} pageCount={results.pageCount} onChangePage={async (a: number)=>{}}/>
+        <PublicGallerySearchBar onSearch={onSearch}/>
+        <PageControl current={results.pageNo} pageCount={results.pageCount} onChangePage={onChangePage}/>
         <div className="row justify-content-start">{
             results.results.length==0 && error==="" ? <p>Nic tu jeszcze nie ma.</p>:
             results.results.map(x=>

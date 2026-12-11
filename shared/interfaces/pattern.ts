@@ -26,8 +26,6 @@ ColorType extends SharedPatternColor<IdType>> {
     isPublic: boolean,
     createdAt: Date,
     updatedAt: Date,
-    //ratingSum: number,
-    //ratingCount: number,
     colors: Array<ColorType>,
     beads: Map<BeadKeyType,number>
 }

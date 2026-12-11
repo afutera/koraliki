@@ -1,7 +1,6 @@
 
 import './App.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min'
 import {createBrowserRouter} from "react-router"
 import {PublicGallery, PublicPatternsLoader} from '@components/Galleries/PublicGallery'
 import {EditPage, EditPageLoader} from '@components/EditPage'

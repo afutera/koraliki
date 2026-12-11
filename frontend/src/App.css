@@ -64,3 +64,9 @@ label{
     border-radius: 5px;
     border: 2px solid rgb(97, 9, 179);
 }
+.colorTag{
+  border: 1px solid black;
+  border-radius: 8px;
+  background-color: rgb(231, 231, 231);
+  padding: 4px;
+}

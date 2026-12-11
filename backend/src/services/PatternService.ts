@@ -8,7 +8,7 @@ import PaletteService from "./PaletteService.ts"
 import { SizeUnits } from "@shared/interfaces/patternsizeunits.js"
 import PdfCreator from "@utils/PdfCreator.js"
 import { UserType } from "@schemas/User.js"
-import {UserGallerySearchParams} from "@shared/interfaces/searchParams.js"
+import {UserGallerySearchParams, PublicGallerySearchParams} from "@shared/interfaces/searchParams.js"
 
 
 export interface PatternsList{
@@ -35,7 +35,7 @@ class PatternService{
     setPaletteService(service: PaletteService) {this.helpPaletteService=service}
     setUserModel(model: Model<UserType>) {this.userModel=model}
  
-    async GetGalleryPatterns(page: number, searchOptions: any, loggedInUser: Types.ObjectId|string|undefined): Promise<PatternsList>{
+    async GetGalleryPatterns(page: number, searchOptions: PublicGallerySearchParams, loggedInUser: Types.ObjectId|string|undefined): Promise<PatternsList>{
         let favs: Types.ObjectId[] = []
         if(loggedInUser!=undefined){
             const favids = await this.getFavouriteIds(loggedInUser)
@@ -43,21 +43,41 @@ class PatternService{
         }
         if(page<1) page=1
         let findOptions: any = {isPublic: true}
+        if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}
         const order = searchOptions.sort===undefined ? -1:1
-        const sortBy = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
-        const pageCount= Math.ceil((await this.model.countDocuments(findOptions))/PatternService.PATTERNS_PER_PAGE)
+        const sortBy: any = searchOptions.sort==='updatedAt' ? {updatedAt: order} : (searchOptions.sort==="popular" ? {ratingsCount: order}:{createdAt: order})
+        if(searchOptions.author!==undefined) {
+            findOptions["authorObj.username"]={"$regex":new RegExp(searchOptions.author,"i")}
+        }
+        if(searchOptions.withColors!==undefined && searchOptions.withColors.length>0){
+
+            findOptions.colors={"$elemMatch":{idInPalettes:{"$in":searchOptions.withColors.map(id=> new Types.ObjectId(id))}}}
+        }
+         if(searchOptions.withoutColors!==undefined && searchOptions.withoutColors.length>0){
+            findOptions["colors.idInPalettes"]={"$nin":searchOptions.withoutColors.map(id=> new Types.ObjectId(id))}
+        }
+        const beadsInBoard = SizeUnitConversion.Convert2Beads(SizeUnits.STANDARD_BOARD,1)
+        const calcAreaInBoards:any = {"$multiply":[{"$ceil":{"$divide":["$height",beadsInBoard]}},{"$ceil":{"$divide":["$width",beadsInBoard]}}]}
+        if(searchOptions.minBoards!==undefined){
+            if(searchOptions.maxBoards!==undefined) {
+                if(searchOptions.maxBoards<searchOptions.minBoards) throw new Error("Rozmiar maksymalny nie może być mniejszy od minimalnego")
+                findOptions["$expr"] = {"$and":[{"$gte":[calcAreaInBoards,searchOptions.minBoards]},{"$lte":[calcAreaInBoards,searchOptions.maxBoards]}]}
+            }else findOptions["$expr"] = {"$gte":[calcAreaInBoards,searchOptions.minBoards]}  
+        }else if(searchOptions.maxBoards!==undefined) findOptions["$expr"] = {"$lte":[calcAreaInBoards,searchOptions.maxBoards]}
+        const docCount = await this.model.aggregate().lookup({from:"users",localField: "author", foreignField: "_id", as:"authorObj", pipeline: [{$project:{username:1}}]})
+        .match(findOptions).count("count").exec()
+        const pageCount= docCount.length==0 ? 0:Math.ceil((docCount[0]["count"])/PatternService.PATTERNS_PER_PAGE)
         if(pageCount==0) return {pageCount, pageNo: 0, results: []}
         if(page>pageCount) page=pageCount
-        const results= await this.model.find(findOptions,null,{sort: sortBy,skip: PatternService.PATTERNS_PER_PAGE*(page-1), limit:PatternService.PATTERNS_PER_PAGE}).lean()
-        .populate([{path:'author',select:'username'}])
-        .transform(x=>({pageNo: page, pageCount, results: [...x].map(el=>{
-            let { pictures, ratingsCount, ratingsSum, author, ...el2}={...el};
+        const results = await this.model.aggregate().lookup({from:"users",localField: "author", foreignField: "_id", as:"authorObj", pipeline: [{$project:{username:1}}]})
+        .match(findOptions).sort(sortBy).skip(PatternService.PATTERNS_PER_PAGE*(page-1)).limit(PatternService.PATTERNS_PER_PAGE).unwind("authorObj").exec()
+        return {pageNo: page, pageCount, results:results.map(el=>{
+            let { pictures, ratingsCount, ratingsSum, authorObj, ...el2}={...el};
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
             const favourite = favs.includes(el2._id)
             //@ts-ignore
-             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username ?? "nieznany", favourite}})}));
-        return results
+             return {...el2, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), authorName: authorObj.username ?? "nieznany", favourite}})}
     }
 
     async GetProfilePatterns(profileUser: Types.ObjectId | string, loggedInUser: Types.ObjectId|string|undefined, page: number, searchOptions: UserGallerySearchParams): Promise<PatternsList>{

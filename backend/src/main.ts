@@ -1,3 +1,4 @@
+ // @ts-nocheck //tymczasowo
 import "dotenv/config"
 import Fastify from "fastify"
 import db from "@plugins/database.js"
@@ -11,11 +12,27 @@ import ajvformats from "ajv-formats"
 import { Plugin } from "ajv"
 import addStrongPasswordFormat from "ajv-formats-strong-password"
 import { passwordCriteria } from "@schemas/RequestSchemas.js"
+import {readFileSync} from "fs"
 
 const port = parseInt(process.env.PORT ?? "3000")
 const host= process.env.HOST ?? "0.0.0.0"
 const origin = process.env.FRONT_URL ?? true
+const useHttps = process.env.DISABLE_HTTPS==="true" ? false:true
 const formats:Plugin<any> = (ajv, opts) => ajvformats.default(ajv,opts)
+
+let https:{key:Buffer<ArrayBufferLike>,cert:Buffer<ArrayBufferLike>}|undefined=undefined
+
+try{
+    if(useHttps){
+        https = {
+        key: readFileSync(process.env.HTTPS_KEY!),
+        cert: readFileSync(process.env.HTTPS_CERT!)
+        }
+    }
+}catch(e){
+    console.log("Nie udało się pobrać certyfikatu HTTPS")
+    process.exit(1)
+}
 
 const server=Fastify({
     logger: true,
@@ -25,7 +42,8 @@ const server=Fastify({
         onCreate: ajv=>{
             addStrongPasswordFormat({ajvInstance:ajv,passwordCriteria})
         }
-    }
+    },
+    https
 })
 
 

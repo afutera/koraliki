@@ -1,11 +1,13 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 import {Link, Outlet, useLoaderData, useNavigate } from "react-router"
 import { type JwtUser } from "@interfaces/user"
 import LoginService from "@services/LoginService"
+import { Dropdown } from "bootstrap"
 
 const Layout = ({withLogin}:{withLogin: boolean})=>{ 
     const [user,setUser] = useState(useLoaderData<JwtUser|undefined>())
     const nav = useNavigate()
+    const dropdownRef=useRef<HTMLLIElement|null>(null)
 
     const logout = () => {
         LoginService.logout()
@@ -13,6 +15,13 @@ const Layout = ({withLogin}:{withLogin: boolean})=>{
         nav(0)
     }
     
+    const onDropdown=()=>{
+        if(dropdownRef.current!=null){
+            var dropdown=new Dropdown(dropdownRef.current)
+            dropdown.toggle()
+        }
+    }
+
     return(
     <><nav className='nav navbar navbar-expand headerFooterColor navbar-dark'>
         <span className="navbar-brand">
@@ -23,8 +32,8 @@ const Layout = ({withLogin}:{withLogin: boolean})=>{
             <li className="nav-item"><Link className="nav-link" to="/galeria">Galeria</Link></li>
             <li className="nav-item"><Link className="nav-link" to="/edytor">Stwórz wzór</Link></li>
             {withLogin ? 
-            (user ? <li className="nav-item dropdown ms-auto">
-                <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{user.username}</a>
+            (user ? <li className="nav-item dropdown ms-auto" ref={dropdownRef}>
+                <button className="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-expanded="false" onClick={onDropdown}>{user.username}</button>
                 <ul className="dropdown-menu dropdown-menu-end">
                     <li className="dropdown-item"><Link to={"/user/"+user._id}>Mój profil</Link></li>
                     <li className="dropdown-item" onClick={logout}>Wyloguj</li>

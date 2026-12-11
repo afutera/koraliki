@@ -3,14 +3,23 @@ import axios from "axios";
 import type { BackendError } from "@interfaces/errors";
 import {GalleryResponse2Map, type UnmappedShortPattern} from "../utils/BeadObject2Map";
 import TokenCookie from "../utils/TokenCookie";
-import type { UserGallerySearchParams } from "@shared/interfaces/searchParams";
+import type { PublicGallerySearchParams, UserGallerySearchParams } from "@shared/interfaces/searchParams";
 
 export default class GalleryPatternService{
 
-    static async GetAllPatterns(): Promise<GalleryResponse|BackendError>{
+    static async GetAllPatterns(page: number|undefined, filters: PublicGallerySearchParams): Promise<GalleryResponse|BackendError>{
+        let queryString=page===undefined ? "":`&page=${page}`;
+        if(filters.title!==undefined) queryString+=`&title=${encodeURI(filters.title)}`
+        if(filters.author!==undefined) queryString+=`&author=${encodeURI(filters.author)}`
+        if(filters.sort!==undefined) queryString+=`&sort=${encodeURI(filters.sort)}`
+        if(filters.sortOrder!==undefined) queryString+=`&sortOrder=${filters.sortOrder}`
+        if(filters.minBoards!==undefined) queryString+=`&minBoards=${filters.minBoards}`
+        if(filters.maxBoards!==undefined) queryString+=`&maxBoards=${filters.maxBoards}`
+        if(filters.withColors!=undefined) queryString+=filters.withColors.reduce((prev,curr)=>prev+`&withColors=${encodeURI(curr)}`,"")
+        if(filters.withoutColors!=undefined) queryString+=filters.withoutColors.reduce((prev,curr)=>prev+`&withoutColors=${encodeURI(curr)}`,"")
         const jwt=TokenCookie.getToken()
         try{
-            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/all`,{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/all`+(queryString.length>0?"?"+queryString.substring(1):""),{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }

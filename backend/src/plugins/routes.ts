@@ -4,12 +4,12 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
 import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
 import UserProfileService from "@services/UserProfileService.js";
-import { UserGallerySearchParams } from "@shared/interfaces/searchParams.ts";
+import { PublicGallerySearchParams, UserGallerySearchParams } from "@shared/interfaces/searchParams.js";
 
 async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   const models=fastify.mongooseModels;
@@ -48,11 +48,20 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
         else res.send(colors)
   })
   //WZORY
-  fastify.get<IdParams>("/patterns/all", {preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+  fastify.get<publicFilterRequest>("/patterns/all", {schema: publicFilterSchema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{
+    const {page, sortOrder, ...other} = req.query
+    const filters: PublicGallerySearchParams = {...other, sortOrder: sortOrder===undefined ? undefined:(sortOrder>0?1:-1)}
+    if(filters.withColors!==undefined && !Array.isArray(filters.withColors)) filters.withColors = [filters.withColors]
+    if(filters.withoutColors!==undefined && !Array.isArray(filters.withoutColors)) filters.withoutColors = [filters.withoutColors]
     const service = new PatternService(models["patterns"])
     service.setUserModel(models["users"])
-    const result = await service.GetGalleryPatterns(1,{},req.currentUser===undefined ? undefined:req.currentUser!._id);
-    res.send(result)
+    try{
+      const result = await service.GetGalleryPatterns(page==undefined ? 1:page,filters,req.currentUser===undefined ? undefined:req.currentUser._id);
+      res.send(result)
+    }catch(e){
+      if(Error.isError(e)) res.code(400).send(e.message)
+    }
+
   })
   fastify.get("/patterns/user/me",{preHandler: fastify.auth([fastify.jwtIsLoggedIn])}, async (req, res)=>{
     const result = await new PatternService(models["patterns"]).GetProfilePatterns(req.currentUser!._id,req.currentUser!._id,1,{});
