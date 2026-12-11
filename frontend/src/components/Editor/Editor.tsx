@@ -44,12 +44,12 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const PlaceNewBead = (a: number) =>{
         _pattern.beads.set(a,currentColor.index)
         setSaveProgress("NotStarted")
-        setPattern({..._pattern}) //odswiez obiekt
+        setPattern({..._pattern, beads:new Map(_pattern.beads)}) //odswiez obiekt
     }
     const EraseBead = (a: number) =>{
         _pattern.beads.delete(a)
         setSaveProgress("NotStarted")
-        setPattern({..._pattern}) //odswiez obiekt
+        setPattern({..._pattern, beads:new Map(_pattern.beads)})
     }
     const DrawLine = (from: number, to: number)=>{
         let beads=new Map(tempBeads)
@@ -96,7 +96,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         if(current===undefined) current=-1
         FillRecursive(a,_pattern.beads, current,a,a)
         setSaveProgress("NotStarted")
-        setPattern({..._pattern})
+        setPattern({..._pattern, beads:new Map(_pattern.beads)})
     }   
     const FillRecursive = (a: number, beads: Map<number,number>, bgcolor: number, prevstart: number, prevend: number) =>{
         const firstinrow=a-a%_pattern.width

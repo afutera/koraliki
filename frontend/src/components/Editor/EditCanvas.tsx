@@ -149,6 +149,7 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         const y=Math.max(Math.min((stagePos.current.y-pos.y)/(2*size.beadRadius)+scale.starty,pattern.height-(size.patternh)/(2*size.beadRadius)),0)
         stagePos.current=pos
         e.currentTarget.setAbsolutePosition({x:0,y:0})
+        console.log((pattern.height)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius)
         onScroll(x,y)
     }
     const StageDragEnd= ()=>{stagePos.current={x: 0, y:0}}
@@ -204,7 +205,7 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
                 <Rect x={0} y={0} height={rulerwidth} width={size.width} fill="#a0a0a0"/>
                 <Rect x={0} y={0} width={rulerwidth} height={size.height} fill="#a0a0a0"/>
                 <Rect x={(pattern.width)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius} y={0} height={size.height} width={size.width-(pattern.width-scale.startx)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
-                <Rect y={(pattern.height)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius} x={0} width={size.width} height={size.height-(pattern.height-scale.starty)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
+                <Rect y={(pattern.height)*2*size.beadRadius+rulerwidth-scale.starty*2*size.beadRadius} x={0} width={size.width} height={size.height-(pattern.height-scale.starty)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
             
                 {scrollbar.vvisible && <Rect x={rulerwidth+size.patternw} y={0} height={size.height} width={scrollwidth+scrollpadding} fill="#a0a0a0"/>}
                 {scrollbar.hvisible && <Rect y={rulerwidth+size.patternh} x={0} width={size.width} height={scrollwidth+scrollpadding} fill="#a0a0a0"/>}
