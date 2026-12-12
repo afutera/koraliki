@@ -2,6 +2,7 @@ import EditCanvas from "./EditCanvas"
 import "./Editor.css"
 import type {BgPicture, Pattern, ShortColor} from "@interfaces/pattern"
 import EditPanel from "./EditPanel.tsx"
+import EditPanelMobile from "./EditPanelMobile"
 import { useState, useRef, useCallback, useEffect } from "react"
 import { type EditorLayers, type EditorTools } from "@interfaces/enums.ts"
 import {imageDimensionsFromStream} from 'image-dimensions';
@@ -10,6 +11,7 @@ import { isBackendError } from "@interfaces/errors.ts"
 import { useBlocker } from "react-router"
 import Modal, {type ModalArgs, ModalControl} from "@components/Modal.tsx"
 import { type OperationProgress } from "@interfaces/enums.ts"
+import {useMedia} from "use-media"
 
 const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const EMPTYMODAL={id:"modal",text:"",title:"W toku...",onConfirm: ()=>{}, onClose: ()=>{}}
@@ -26,6 +28,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const [saveProgress,setSaveProgress] = useState<OperationProgress>("Done")
     const [modal,setModal] = useState<ModalArgs>(EMPTYMODAL)
     const modalToggle=useRef<null|ModalControl>(null)
+    const isSmall=useMedia({maxWidth:"767px"})
 
     const isUnsaved=():boolean=>{return saveProgress!=="Done"}
 
@@ -149,6 +152,9 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         setScale({...scale, startx: x, starty:y})
     }
     const AddPicture = async (f: File)=>{
+        if(f.type!=".png"&&f.type!=".jpg"&&f.type!=".jpeg"&&f.type!="image/png"&&f.type!="image/jpeg"){
+                return;
+        }
         let dims= await imageDimensionsFromStream(f.stream())
         if(dims===undefined) return
         const url=URL.createObjectURL(f)
@@ -276,6 +282,11 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     }
 
     const onChangeLayer = (l: EditorLayers) => {
+        if(l=="Images"){
+            if(currentTool==="Line"||currentTool==="Erase"||currentTool==="Fill"||currentTool==="Pencil") setCurrentTool("Drag")
+        }else{
+            if(currentTool.startsWith("Img")) setCurrentTool("Drag")
+        }
         setLayer(l)
     }
 
@@ -290,10 +301,14 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         <Modal id="editmodal" onConfirm={()=>{modalToggle.current?.forceClose(); modal.onConfirm(); setModal(EMPTYMODAL)}} onClose={()=>{modal.onClose(); setModal(EMPTYMODAL)}} 
         title={modal.title} text={modal.text} getToggle={(x)=>{modalToggle.current=x}}/>
         <div className="editor">
+            {isSmall? <EditPanelMobile pattern={_pattern} activeColor={currentColor} activeTool={currentTool} activeLayer={layer}
+            onChangeLayer={onChangeLayer} onAddPicture={AddPicture} onDeletePicture={DeletePicture} onSaveBtnClicked={onSave}
+            onColorChange={onColorChange} onToolChange={onToolChange} onNewColor={onColorAdded} onRename={onRename} onSetPublic={onPublic} 
+            saveStatus={saveProgress=="Done"?"Zapisano":(saveProgress=="InProgress"?"Zapisywanie...":"Niezapisane zmiany")}/>:
             <EditPanel pattern={_pattern} activeColor={currentColor} activeTool={currentTool} activeLayer={layer}
             onChangeLayer={onChangeLayer} onAddPicture={AddPicture} onDeletePicture={DeletePicture} onSaveBtnClicked={onSave}
             onColorChange={onColorChange} onToolChange={onToolChange} onNewColor={onColorAdded} onRename={onRename} onSetPublic={onPublic} 
-            saveStatus={saveProgress=="Done"?"Zapisano":(saveProgress=="InProgress"?"Zapisywanie...":"Niezapisane zmiany")}/>
+            saveStatus={saveProgress=="Done"?"Zapisano":(saveProgress=="InProgress"?"Zapisywanie...":"Niezapisane zmiany")}/>}
             <EditCanvas pattern={_pattern} layer={layer} onClickBeadLayer={onClickBead} onMouseUpDown={onMouseUpDown} scale={scale} drag={currentTool=="Drag"} 
             imgDrag={currentTool=="ImgDrag"} imgScale={currentTool=="ImgScale"}
             onScroll={SetNewStartPoint} onImgMoved={ImgMoved}/>

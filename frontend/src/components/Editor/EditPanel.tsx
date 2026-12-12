@@ -1,26 +1,11 @@
-import type { ShortColor, BgPicture, Pattern } from "@interfaces/pattern"
-import { type EditorTools, isEditorTool, type EditorLayers } from "@interfaces/enums"
+import type EditPanelProps from "@interfaces/EditPanelProps"
+import { type EditorTools, isEditorTool} from "@interfaces/enums"
 import { useRef, useState, type ChangeEvent, type MouseEvent,  } from "react"
 import { useLoaderData } from "react-router"
 import {LayerTypeIcon, LayerIcon, ToolTypeIcon, BigDeleteImgIcon, BigAddImgIcon, BigAddColorIcon } from "@components/Editor/Icons"
 import { type LoaderDataWithPicker,PaletteColorsLoader} from "./EditorPaletteLoaders"
 
-interface EditPanelProps{
-    pattern: Pattern,
-    activeColor: ShortColor,
-    activeTool: EditorTools,
-    activeLayer: EditorLayers,
-    saveStatus: string
-    onColorChange: (color: ShortColor)=>void, 
-    onToolChange: (tool: EditorTools)=>void,
-    onNewColor: (color: ShortColor) =>void,
-    onRename: (name: string)=>Error|undefined,
-    onSetPublic: (isPublic: boolean) => void,
-    onAddPicture: (file: File) => void,
-    onDeletePicture: (file: BgPicture) => void,
-    onChangeLayer : (layer: EditorLayers) => void,
-    onSaveBtnClicked: ()=>Promise<Error|undefined>
-}
+
 
 const toolBtns: EditorTools[] = ["Drag","ZoomIn","ZoomOut","Save","Pencil","Line","Fill","Erase","ImgDrag","ImgScale","ImgDelete"]
 

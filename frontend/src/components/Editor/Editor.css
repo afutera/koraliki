@@ -42,3 +42,19 @@
 .editorIcon{
     height: 1.5em;
 }
+@media screen and (max-width: 767px){
+    .editor{
+        flex-direction: column;
+    }
+    .editPanel{
+        width: 100%;
+        flex-grow:0;
+        max-height: min-content;
+        order:1
+    }
+    .editCanvas{
+        width: 100%;
+        min-height: 60%;
+        order:0;
+    }
+}
