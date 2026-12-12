@@ -30,7 +30,7 @@ export function UserProfile(){
             user ? <div className="container-fluid">
                 <div className="row box m-1">
                     <h2 className="col-10">{user.username}</h2>
-                    {isMe ? <Link to="/editprofile" className="btn btn-secondary col-1 m-1 ms-auto">Edytuj</Link>:<></> }
+                    {isMe ? <Link to="/edycjaprofilu" className="btn btn-secondary col-1 m-1 ms-auto">Edytuj</Link>:<></> }
                     <p>{user.description}</p>
                     <p><strong>Dołączył dnia:</strong> {user.createdAt.toLocaleDateString()}</p>
                     <p><strong>Liczba stworzonych wzorów publicznych:</strong> {patternCount}</p>

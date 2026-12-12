@@ -3,6 +3,7 @@ import "dotenv/config"
 import Fastify from "fastify"
 import db from "@plugins/database.js"
 import routes from "@plugins/routes.js"
+import routes2 from "@plugins/routesPatterns.js"
 import cors from '@fastify/cors'
 import auth from "@plugins/auth.js"
 import formdata from "@fastify/multipart"
@@ -71,6 +72,7 @@ server.register(auth)
 await server.after()
 server.register(setupstatic)
 server.register(routes)
+server.register(routes2)
 
 await server.ready().then(()=>setupDeleteJob(server))
 

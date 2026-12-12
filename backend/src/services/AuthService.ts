@@ -82,6 +82,15 @@ class AuthService{
         editedUser.isAdmin=isAdmin
         await editedUser.save();
     }
+    async ChangePassword(userId:Types.ObjectId|string, req:{oldPassword:string,newPassword:string, newPassword2:string}){
+        if(req.newPassword!==req.newPassword2) return {code:400, message:"Hasła nie są równe"}
+        if(typeof(userId)=="string") userId=new Types.ObjectId(userId)
+        const user=await this.model.findById(userId)
+        if(user===null) return {code:404, message:"Nie znaleziono użytkownika"}
+        if(!(await this.verifyHash(req.oldPassword,user.password))) return {code:401, message:"Błędne hasło"}
+        user.password=await AuthService.hashPassword(req.newPassword)
+        await user.save()
+    }
 }
 
 export default AuthService

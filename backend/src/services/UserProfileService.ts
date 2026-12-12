@@ -55,5 +55,18 @@ export default class UserProfileService{
         const users=await this.model.find(filter,{_id:1, username:1},{skip:USERS_PER_PAGE*(page-1), limit:USERS_PER_PAGE})
         return {pageNo:page, pageCount, users}
     }
+    async updateUser(userId: Types.ObjectId|string,username:string,description:string){
+        if(typeof userId ==="string") userId=new Types.ObjectId(userId)
+        const user = await this.model.findById(userId)
+        if(user===null) return false
+        user.username=username
+        user.description=description
+        await user.save()
+        return true
+    }
+    async getForEdit(userId: Types.ObjectId|string){
+        if(typeof userId ==="string") userId=new Types.ObjectId(userId)
+        return await this.model.findById(userId, {_id:1, username:1, description:1})
+    }
 
 }

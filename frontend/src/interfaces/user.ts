@@ -13,3 +13,9 @@ export interface Profile {
     isMe: boolean,
     patternCount: number
 }
+export interface EditProfile {
+    _id:string,
+    username:string,
+    description:string
+}
+

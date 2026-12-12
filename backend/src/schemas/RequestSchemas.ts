@@ -1,34 +1,5 @@
-import {GetAllUnits} from "@shared/interfaces/patternsizeunits.js"
+import { idSchema } from "./RequestSchemaId.ts"
 
-export const idSchema = {
-  schema:{
-    params:{
-      required: ["id"],
-      properties:{
-          id: {type: "string", pattern: "[0-9A-Fa-f]{24}"}
-      }
-    }
-  }
-}
-export interface IdParams{
-    Params:{id:string}
-}
-
-export const addPatternSchema = {
-    body:{
-      type: "object",
-      required: ["title","height","width","unit","palette"],
-      additionalProperties: false,
-      properties: {
-          title: {type:"string", minLength:1, maxLength: 30},
-          height: {type:"number", minimum: 1, maximum: 256, multipleOf: 1},
-          width: {type:"number", minimum: 1, maximum: 256, multipleOf: 1},
-          unit: {type: "string", enum: GetAllUnits()},
-          palette: {type: "string", pattern: "[0-9A-Fa-f]{24}"}
-      }
-    }
-}
-//edycja przychodzi w stringu jako JSON i pliki osobno, walidacja nie w fastify, tylko w dekodowaniu
 const passwdSchema={
   type: "string",
   maxLength: 60,
@@ -66,79 +37,6 @@ export const loginSchema = {
   }
 }
 
-export const userFilterSchema = {
-    params:{
-      required: ["id"],
-      properties: idSchema.schema.params.properties
-    },
-    query:{
-      additionalProperties:false,
-      properties:{
-        page: {type:"number"},
-        title: {type:"string"},
-        sort: {type:"string"},
-        sortOrder: {type:"number"},
-        isPublic: {type:"string"},
-      }
-    }
-}
-export interface userFilterRequest{
-    Params:{id:string},
-    Querystring:{
-        page?: number,
-        title?: string,
-        sort?: string,
-        sortOrder?: number,
-        isPublic?: string
-    }
-}
-
-export const publicFilterSchema = {
-    querystring:{
-      additionalProperties:false,
-      properties:{
-        page: {type:"number"},
-        title: {type:"string"},
-        author: {type:"string"},
-        sort: {type:"string"},
-        sortOrder: {type:"number"},
-        maxBoards: {type:"number"},
-        minBoards: {type:"number"},
-        withColors: {type:["array","string"], items: {type:"string"}},
-        withoutColors: {type:["array","string"], items: {type:"string"}}
-      }
-    }
-}
-
-export interface publicFilterRequest{
-    Querystring:{
-        page?: number,
-        title?: string,
-        author?: string,
-        sort?: string,
-        sortOrder?: number,
-        maxBoards?: number,
-        minBoards?: number,
-        withColors?: string[],
-        withoutColors?: string[]
-    }
-}
-export interface RatingRequest{
-  Params:{id:string},
-  Body:{rating:number}
-}
-export const ratingRequestSchema = {
-  params:{
-      required: ["id"],
-      properties: idSchema.schema.params.properties
-    },
-  body:{
-    required:["rating"], additionalProperties: false,
-    properties:{
-      rating:{type:"number",minimum:0, maximum:5}
-    }
-  }
-}
 export interface ShowUsersRequest{
   Querystring:{
     page?:number,
@@ -196,5 +94,37 @@ export const paletteBody={
         fromTime:{type:"string",format:"date"}
       }
     }}
+  }
+}
+export const newPasswordSchema={
+  body:{
+    required:["oldPassword","newPassword2","newPassword"], additionalProperties: false,
+    properties:{
+      oldPassword: {type:"string"},
+      newPassword2: {type:"string"},
+      newPassword: passwdSchema
+    }
+  }
+}
+export const editUserSchema={
+  body:{
+    required:["username","desc"], additionalProperties: false,
+    properties:{
+      username: {type:"string", maxLength:30, minLength:1},
+      desc: {type:"string",maxLength:150, minLength:1}
+    }
+  }
+}
+export interface NewPasswordRequest{
+  Body:{
+      oldPassword: string,
+      newPassword2: string,
+      newPassword: string
+  }
+}
+export interface EditUserRequest{
+  Body:{
+    username:string,
+    desc:string
   }
 }

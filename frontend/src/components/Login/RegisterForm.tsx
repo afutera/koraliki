@@ -3,6 +3,7 @@ import TokenCookie from "../../utils/TokenCookie"
 import { useState, type ChangeEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import AlreadyLoggedIn from "./AlreadyLoggedIn"
+import validatePasswordComplexity from "../../utils/ValidatePasswordComplexity"
 
 const NO_ERRORS= {general:"", email:"", username:"", password:"", repeatPassword:""}
 const RegisterForm = ()=>{
@@ -19,7 +20,7 @@ const RegisterForm = ()=>{
     const onChangePassword = (e: ChangeEvent<HTMLInputElement>) =>{
         const value = e.currentTarget.value
         const newErrors = {...errors}
-        const valid = LoginService.validatePasswordComplexity(value)
+        const valid = validatePasswordComplexity(value)
         if(valid.ok){
             newErrors.password=""
             setPasswordCorrect(true)

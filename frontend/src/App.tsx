@@ -21,7 +21,8 @@ const router=createBrowserRouter([{
     {path:"/edytor", lazy:()=>import("./routes/NewImageCreator")},
     {path:"/admin", lazy:()=>import("./routes/Admin")},
     {path:"/edycjapalet",lazy:()=>import("./routes/PaletteEdit")},
-    {path:"/edycjapalet/:id",lazy:()=>import("./routes/PaletteEdit")}
+    {path:"/edycjapalet/:id",lazy:()=>import("./routes/PaletteEdit")},
+    {path:"/edycjaprofilu",lazy:()=>import("./routes/EditProfile")}
   ]
 },{
   Component: AuthLayout, ErrorBoundary: ErrorBoundary,

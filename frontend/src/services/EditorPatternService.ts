@@ -63,7 +63,7 @@ export default class EditorPatternService{
             else return {statusCode: 500, message: "Nieznany błąd"}
         }
     }
-    static async AddPattern(pattern: AddPatternRequest): Promise<string|BackendError> //string to id
+    static async AddPattern(pattern: AddPatternRequest): Promise<string|BackendError>
     {
         const jwt=TokenCookie.getToken()
         try{
@@ -80,7 +80,7 @@ export default class EditorPatternService{
         try{
             let p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}/copy`,{},{headers: {"auth":jwt}})
             if(p.status===201&&p.data){
-                const copy={...pattern, _id:p.data._id, title:pattern.title.substring(0,pattern.title.length-6)+"_KOPIA"}
+                const copy={...pattern, _id:p.data._id, title:pattern.title.length>24?(pattern.title.substring(0,24)+"_KOPIA"):pattern.title}
                 return await this.SavePattern(copy,files)
             }
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy kopii zapasowej"}
