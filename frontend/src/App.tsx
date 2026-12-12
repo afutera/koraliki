@@ -2,40 +2,32 @@
 import './App.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {createBrowserRouter} from "react-router"
-import {PublicGallery, PublicPatternsLoader} from '@components/Galleries/PublicGallery'
-import {EditPage, EditPageLoader} from '@components/EditPage'
-import {NewImageCreator} from '@components/Editor/NewImageCreator'
-import { PaletteLoader } from '@components/Editor/EditorPaletteLoaders';
-import {MainLayout, AuthLayout} from '@components/Layout/MainLayout'
-import { PatternDetail, PatternDetailLoader } from '@components/PatternDetail/PatternDetails';
-import RegisterForm  from '@components/Login/RegisterForm';
-import LoginForm  from '@components/Login/LoginForm';
+
+import {MainLayout, AuthLayout} from './components/Layout/MainLayout'
+
 import TokenCookie from './utils/TokenCookie';
-import { RedirectIfNotLoggedIn } from './utils/RedirectIfNotLoggedIn';
-import { UserProfile, UserProfileLoader } from '@components/UserProfile';
-import { ErrorBoundary } from '@components/ErrorBoundary';
-import {AdminPanel} from '@components/Admin/AdminPanel'
-import { AdminPaletteLoader } from '@components/Admin/PaletteViewer';
-import { PaletteEdit, PaletteEditLoader } from '@components/Admin/PaletteEdit';
+
+import { ErrorBoundary } from './components/ErrorBoundary';
+
 
 const router=createBrowserRouter([{
   Component: MainLayout, loader: TokenCookie.getUser, ErrorBoundary: ErrorBoundary,
   children:[
-    {index:true, Component: PublicGallery, loader: PublicPatternsLoader},
-    {path:"/galeria", Component: PublicGallery, loader: PublicPatternsLoader},
-    {path:"/user/:id", Component: UserProfile, loader: UserProfileLoader},
-    {path:"/galeria/:id", Component: PatternDetail, loader: PatternDetailLoader},
-    {path:"/edytor/:id", Component: EditPage, loader: async (req)=>{RedirectIfNotLoggedIn();  return await EditPageLoader(req)},},
-    {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},
-    {path:"/admin", Component: AdminPanel, loader: AdminPaletteLoader},
-    {path:"/edycjapalet",Component: PaletteEdit, loader: PaletteEditLoader},
-    {path:"/edycjapalet/:id",Component: PaletteEdit, loader: PaletteEditLoader}
+    {index:true, lazy:()=>import("./routes/PublicGallery")},
+    {path:"/galeria", lazy:()=>import("./routes/PublicGallery")},
+    {path:"/user/:id", lazy:()=>import("./routes/UserProfile")},
+    {path:"/galeria/:id", lazy:()=>import("./routes/PatternDetail")},
+    {path:"/edytor/:id", lazy:()=>import("./routes/EditPage")},
+    {path:"/edytor", lazy:()=>import("./routes/NewImageCreator")},
+    {path:"/admin", lazy:()=>import("./routes/Admin")},
+    {path:"/edycjapalet",lazy:()=>import("./routes/PaletteEdit")},
+    {path:"/edycjapalet/:id",lazy:()=>import("./routes/PaletteEdit")}
   ]
 },{
   Component: AuthLayout, ErrorBoundary: ErrorBoundary,
   children:[
-    { path: "/register", Component: RegisterForm},
-    { path: "/login", Component: LoginForm}
+    { path: "/register", lazy: async()=>{const Component=(await import("../src/components/Login/RegisterForm")).default; return {Component}}},
+    { path: "/login", lazy: async()=>{const Component=(await import("../src/components/Login/LoginForm")).default; return {Component}}}
   ]
 },
 ])
