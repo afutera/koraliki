@@ -22,13 +22,14 @@ const router=createBrowserRouter([{
     {path:"/admin", lazy:()=>import("./routes/Admin")},
     {path:"/edycjapalet",lazy:()=>import("./routes/PaletteEdit")},
     {path:"/edycjapalet/:id",lazy:()=>import("./routes/PaletteEdit")},
-    {path:"/edycjaprofilu",lazy:()=>import("./routes/EditProfile")}
+    {path:"/edycjaprofilu",lazy:()=>import("./routes/EditProfile")},
+    {path:"/poradnik", lazy:async()=>{const Component= (await import("./components/Docs")).default; return {Component}}}
   ]
 },{
   Component: AuthLayout, ErrorBoundary: ErrorBoundary,
   children:[
-    { path: "/register", lazy: async()=>{const Component=(await import("../src/components/Login/RegisterForm")).default; return {Component}}},
-    { path: "/login", lazy: async()=>{const Component=(await import("../src/components/Login/LoginForm")).default; return {Component}}}
+    { path: "/register", lazy: async()=>{const Component=(await import("./components/Login/RegisterForm")).default; return {Component}}},
+    { path: "/login", lazy: async()=>{const Component=(await import("./components/Login/LoginForm")).default; return {Component}}}
   ]
 },
 ])

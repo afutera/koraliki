@@ -12,6 +12,10 @@ body{
 footer{
   text-align: center;
 }
+.footerlink{
+  color: white;
+  text-decoration: underline solid white !important
+}
 .content{
   flex-grow: 1;
 }

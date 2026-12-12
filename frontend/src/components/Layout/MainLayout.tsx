@@ -45,7 +45,7 @@ const Layout = ({withLogin}:{withLogin: boolean})=>{
         </ul>
     </nav>
     <div className="content"><Outlet/></div>
-    <footer className="headerFooterColor footer border-top">Praca inżynierska - A. Futera 2027</footer>
+    <footer className="headerFooterColor footer border-top">Praca inżynierska - A. Futera 2027 <Link to="/poradnik" className="footerlink">Poradnik</Link></footer>
     </>)
 }
 
