@@ -1,0 +1,6 @@
+{
+  "node-option": ["import=tsx"],
+  "loader": "tsx",
+  "extensions": ["ts"],
+  "spec": "test/**/*.test.ts"
+}

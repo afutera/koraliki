@@ -1,6 +1,6 @@
 {
     "extends": "@tsconfig/node24/tsconfig.json",
-    "include": ["src"],
+    "include": ["src", "test"],
     "compilerOptions":{
         "paths":{
             "@plugins/*" : ["./src/plugins/*"],
@@ -9,10 +9,12 @@
             "@shared/*" : ["../shared/*"],
             "@utils/*" : ["./src/utils/*"]
         },
-         "typeRoots" : ["node_modules/@types"],
+         "typeRoots" : ["./node_modules/@types"],
+         "types":["node","mocha"],
          "rewriteRelativeImportExtensions": true,
          "allowImportingTsExtensions": true,
          "rootDir": "..",
          "outDir": "./dist",
+         "moduleResolution": "nodenext"
     }
 }

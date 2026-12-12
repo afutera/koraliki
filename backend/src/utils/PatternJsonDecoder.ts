@@ -1,6 +1,6 @@
 import { SharedImage, SharedPatternColor } from "@shared/interfaces/pattern.js"
 import {Ajv} from "ajv"
-import language from "@utils/ajv-language.js"
+import language from "./ajv-language.js"
 
 export interface SavePatternImage extends SharedImage<string>{
     isLocal: boolean
