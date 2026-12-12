@@ -2,6 +2,7 @@ import { Model, Types } from "mongoose"
 import { type PublicUserType, type UserType } from "@schemas/User.js"
 import type PatternsService from "./PatternService.ts"
 import {type PatternsList} from "./PatternService.ts"
+import { UserList, UserListElem } from "@shared/interfaces/user.js"
 
 interface UserProfile {
     user: PublicUserType,
@@ -9,7 +10,8 @@ interface UserProfile {
     favouritePatterns: PatternsList,
     patternCount: number
 }
-
+interface UserListBackend extends UserList<Types.ObjectId>{}
+const USERS_PER_PAGE=10
 export default class UserProfileService{
 
     model: Model<UserType>
@@ -39,6 +41,20 @@ export default class UserProfileService{
             throw new Error("Nieznany błąd serwera")
         }
         return {user: profile, authorOf, favouritePatterns, patternCount}
+    }
+    async getAllAdmins(): Promise<UserListElem<Types.ObjectId>[]>{
+        return await this.model.find({isAdmin:true},{_id:1, username:1}).lean()
+    }
+    async getNonAdmins(page?:number, name?:string):Promise<UserListBackend>{
+        if(page===undefined) page=1
+        const filter: any= {isAdmin:false}
+        console.log(page,name)
+        if(name!==undefined) filter.username={"$regex":new RegExp(name,"i")}
+        const pageCount=Math.ceil(await this.model.countDocuments(filter)/USERS_PER_PAGE)
+        if(pageCount==0) return{pageNo:0, pageCount: 0, users:[]}
+        else if(pageCount<page) page=pageCount
+        const users=await this.model.find(filter,{_id:1, username:1},{skip:USERS_PER_PAGE*(page-1), limit:USERS_PER_PAGE})
+        return {pageNo:page, pageCount, users}
     }
 
 }

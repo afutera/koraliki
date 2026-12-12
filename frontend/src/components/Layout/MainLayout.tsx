@@ -31,6 +31,7 @@ const Layout = ({withLogin}:{withLogin: boolean})=>{
         <ul className="navbar-nav flex-grow-1">
             <li className="nav-item"><Link className="nav-link" to="/galeria">Galeria</Link></li>
             <li className="nav-item"><Link className="nav-link" to="/edytor">Stwórz wzór</Link></li>
+            {user?.isAdmin? <li className="nav-item"><Link className="nav-link" to="/admin">Administrator</Link></li>:<></>}
             {withLogin ? 
             (user ? <li className="nav-item dropdown ms-auto" ref={dropdownRef}>
                 <button className="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-expanded="false" onClick={onDropdown}>{user.username}</button>

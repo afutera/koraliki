@@ -4,7 +4,7 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema, RatingRequest, ratingRequestSchema} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema, RatingRequest, ratingRequestSchema, ShowUsersRequest, usersRequestSchema, SetAdmin, setAdminSchema} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
 import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
@@ -36,6 +36,20 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
       }catch(e){
         res.code(500).send({message: Error.isError(e) ? e.message:"Nieznany błąd serwera"})
       }
+  })
+  fastify.get("/users/admins",{preHandler:fastify.auth([fastify.jwtIsAdmin])},async (req,res)=>{
+    const result = await new UserProfileService(models["users"]).getAllAdmins()
+    res.send(result)
+  })
+  fastify.get<ShowUsersRequest>("/users/nonadmins",{schema:usersRequestSchema ,preHandler:fastify.auth([fastify.jwtIsAdmin])},async (req,res)=>{
+    if(typeof(req.query.page)=="string") req.query.page=parseInt(req.query.page)
+    const result = await new UserProfileService(models["users"]).getNonAdmins(req.query.page, req.query.name)
+    res.send(result)
+  })
+  fastify.patch<SetAdmin>("/users/setadmin",{schema:setAdminSchema,preHandler:fastify.auth([fastify.jwtIsAdmin])},async(req, res)=>{
+    const result=await new AuthService(models["users"],fastify.jwt).setIsAdmin(req.body.userId,req.body.isAdmin,req.currentUser!._id)
+    if(result==undefined) res.send()
+    else res.status(result.code).send({message: result.message})
   })
   //PALETY
   fastify.get('/palettes', async (req, res) => {

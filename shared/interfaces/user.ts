@@ -30,3 +30,12 @@ export interface LoginRequest{
     email: string,
     password: string
 }
+export interface UserListElem<IdType>{
+    _id:IdType,
+    username: string
+}
+export interface UserList<IdType>{
+    pageNo:number,
+    pageCount:number,
+    users: UserListElem<IdType>[]
+}

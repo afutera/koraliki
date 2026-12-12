@@ -14,6 +14,7 @@ import TokenCookie from './utils/TokenCookie';
 import { RedirectIfNotLoggedIn } from './utils/RedirectIfNotLoggedIn';
 import { UserProfile, UserProfileLoader } from '@components/UserProfile';
 import { ErrorBoundary } from '@components/ErrorBoundary';
+import {AdminPanel} from '@components/Admin/AdminPanel'
 
 const router=createBrowserRouter([{
   Component: MainLayout, loader: TokenCookie.getUser, ErrorBoundary: ErrorBoundary,
@@ -24,6 +25,7 @@ const router=createBrowserRouter([{
     {path:"/galeria/:id", Component: PatternDetail, loader: PatternDetailLoader},
     {path:"/edytor/:id", Component: EditPage, loader: async (req)=>{RedirectIfNotLoggedIn();  return await EditPageLoader(req)},},
     {path:"/edytor", Component: NewImageCreator, loader: async () => {RedirectIfNotLoggedIn(); return await PaletteLoader()}},
+    {path:"/admin", Component: AdminPanel, loader: async () => {}},
   ]
 },{
   Component: AuthLayout, ErrorBoundary: ErrorBoundary,

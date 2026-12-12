@@ -139,3 +139,33 @@ export const ratingRequestSchema = {
     }
   }
 }
+export interface ShowUsersRequest{
+  Querystring:{
+    page?:number,
+    name?:string
+  }
+}
+export const usersRequestSchema = {
+  querystring:{
+    additionalProperties: false,
+    properties:{
+      page:{type:"number",minimum:1},
+      name:{type:"string"},
+    }
+  }
+}
+export interface SetAdmin{
+  Body:{
+    userId: string,
+    isAdmin:boolean
+  }
+}
+export const setAdminSchema = {
+  body:{
+    required:["userId","isAdmin"],additionalProperties: false,
+    properties:{
+      isAdmin:{type:"boolean"},
+      userId:{type:"string"},
+    }
+  }
+}
