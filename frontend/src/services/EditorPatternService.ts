@@ -75,4 +75,18 @@ export default class EditorPatternService{
             else return {statusCode:500, message:"Nieznany błąd"}
         }
     }
+    static async EmergencySave(pattern:Pattern, files: Map<string,File>){
+        const jwt=TokenCookie.getToken()
+        try{
+            let p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}/copy`,{},{headers: {"auth":jwt}})
+            if(p.status===201&&p.data){
+                const copy={...pattern, _id:p.data._id, title:pattern.title.substring(0,pattern.title.length-6)+"_KOPIA"}
+                return await this.SavePattern(copy,files)
+            }
+            else return {statusCode: p.status, message: "Nieprzewidziany błąd przy kopii zapasowej"}
+        }catch(e){
+            if(axios.isAxiosError(e) && e.response) return {statusCode: e.response.status, message: e.response.data.message ?? e.response.data.error  ?? "Nie udało się wykonać kopii zapasowej"}
+            else return {statusCode: 500, message: "Nieznany błąd"}
+        }
+    }
 }

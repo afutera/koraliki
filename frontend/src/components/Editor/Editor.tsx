@@ -12,6 +12,7 @@ import { useBlocker } from "react-router"
 import Modal, {type ModalArgs, ModalControl} from "@components/Modal.tsx"
 import { type OperationProgress } from "@interfaces/enums.ts"
 import {useMedia} from "use-media"
+import TokenCookie from "../../utils/TokenCookie.ts"
 
 const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const EMPTYMODAL={id:"modal",text:"",title:"W toku...",onConfirm: ()=>{}, onClose: ()=>{}}
@@ -29,6 +30,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const [modal,setModal] = useState<ModalArgs>(EMPTYMODAL)
     const modalToggle=useRef<null|ModalControl>(null)
     const isSmall=useMedia({maxWidth:"767px"})
+    const emergencySaveId=useRef(0)
 
     const isUnsaved=():boolean=>{return saveProgress!=="Done"}
 
@@ -40,8 +42,17 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     },[blocker.state])
     useEffect(()=>{
         const beforeunload= (e:Event)=>{e.preventDefault(); return DIRTYMODAL.title+" "+DIRTYMODAL.text}
-        if(isUnsaved()) window.addEventListener("beforeunload",beforeunload)
-        return ()=>{window.removeEventListener("beforeunload",beforeunload)}
+        if(isUnsaved()) {
+            window.addEventListener("beforeunload",beforeunload)
+            const toSessionEnd=TokenCookie.getTokenExp()
+            if(toSessionEnd!==undefined){
+                emergencySaveId.current=setTimeout(()=>EditorPatternService.EmergencySave(_pattern,unsavedFiles.current),toSessionEnd.getTime()-Date.now()-15000)
+            }
+        }
+        return ()=>{
+            window.removeEventListener("beforeunload",beforeunload)
+            clearTimeout(emergencySaveId.current)
+        }
     },[saveProgress])
 
     const PlaceNewBead = (a: number) =>{
