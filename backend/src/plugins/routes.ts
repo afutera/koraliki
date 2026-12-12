@@ -4,13 +4,14 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema, RatingRequest, ratingRequestSchema, ShowUsersRequest, usersRequestSchema, SetAdmin, setAdminSchema} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema, RatingRequest, ratingRequestSchema, ShowUsersRequest, usersRequestSchema, SetAdmin, setAdminSchema, PalettesRequest, palettesSchema, paletteBody} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
 import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
 import UserProfileService from "@services/UserProfileService.js";
 import { PublicGallerySearchParams, UserGallerySearchParams } from "@shared/interfaces/searchParams.js";
 import UserInteractionService from "@services/UserInteractionService.js";
+import { PaletteType } from "@schemas/Palette.js";
 
 async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   const models=fastify.mongooseModels;
@@ -57,10 +58,31 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
         if(palettes.length==0) res.code(400).send({message:"Brak zdefiniowanych palet!"})
         else res.send(palettes)
   })
+  fastify.get<PalettesRequest>('/palettes/firstcolors',{schema:palettesSchema}, async (req, res) => {
+        const palettes=await new PaletteService(models["palettes"]).getPalettesWithFirstColors(req.query.name)
+        if(palettes.length==0) res.code(400).send({message:"Brak zdefiniowanych palet!"})
+        else res.send(palettes)
+  })
   fastify.get<IdParams>('/palettes/:id', idSchema, async (req, res) => {
         const colors=await new PaletteService(models["palettes"]).GetShortColorsFormPalette(req.params.id)
         if(colors.length==0) res.code(400).send({message:"Brak kolorów w palecie!"})
         else res.send(colors)
+  })
+  fastify.get<IdParams>('/palettes/:id/foredit', {schema: idSchema.schema,preHandler:fastify.auth([fastify.jwtIsAdmin])}, async (req, res) => {
+        const pal=await new PaletteService(models["palettes"]).getPaletteForEdit(req.params.id)
+        if(pal===null) res.code(404).send({message:"Brak palety!"})
+        else res.send(pal)
+  })
+  fastify.post<{Body:PaletteType}>("/palettes",{schema:{body:paletteBody}, preHandler:fastify.auth([fastify.jwtIsAdmin])}, async(req,res)=>{
+    const result=await new PaletteService(models["palettes"]).addPalette(req.body)
+    if(result==true) res.status(201).send()
+    else res.status(400).send(result)
+  })
+  fastify.put<{Body:PaletteType, Params: {id:string}}>("/palettes/:id",{schema:{body:paletteBody, params: idSchema.schema.params}, preHandler:fastify.auth([fastify.jwtIsAdmin])}, async(req,res)=>{
+    const result=await new PaletteService(models["palettes"]).updatePalette(req.params.id,req.body)
+    if(result==true) res.status(204).send()
+    else if(Error.isError(result)) res.status(404).send(result.message)
+    else res.status(400).send(result)
   })
   //WZORY
   fastify.get<publicFilterRequest>("/patterns/all", {schema: publicFilterSchema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req, res)=>{

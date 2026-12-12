@@ -48,7 +48,6 @@ export default class UserProfileService{
     async getNonAdmins(page?:number, name?:string):Promise<UserListBackend>{
         if(page===undefined) page=1
         const filter: any= {isAdmin:false}
-        console.log(page,name)
         if(name!==undefined) filter.username={"$regex":new RegExp(name,"i")}
         const pageCount=Math.ceil(await this.model.countDocuments(filter)/USERS_PER_PAGE)
         if(pageCount==0) return{pageNo:0, pageCount: 0, users:[]}

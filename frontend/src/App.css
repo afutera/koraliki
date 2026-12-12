@@ -70,3 +70,8 @@ label{
   background-color: rgb(231, 231, 231);
   padding: 4px;
 }
+h4{
+  color:white;
+  background-color: rgb(158, 66, 243);
+  border-bottom: 2px solid rgb(97, 9, 179);
+}

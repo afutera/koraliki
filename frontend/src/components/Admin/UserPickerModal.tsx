@@ -10,7 +10,6 @@ export default function UserPickerModal({users,onSearch,onPicked, getToggle}
         onPicked(current)
     }
     const onSearchBtnClicked=()=>{
-        console.log("search",name)
         nameForSearch.current=name===""?undefined:name
         onSearch(users!.pageNo,nameForSearch.current)
     }

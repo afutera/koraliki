@@ -38,7 +38,7 @@ const server=Fastify({
     logger: true,
     requestTimeout: 10000,
     ajv: {
-        plugins:[[formats,{formats:["email"]}]],
+        plugins:[[formats,{formats:["email","date"]}]],
         onCreate: ajv=>{
             addStrongPasswordFormat({ajvInstance:ajv,passwordCriteria})
         }
@@ -49,7 +49,6 @@ const server=Fastify({
 
 server.setSchemaErrorFormatter((err,data)=>{
     localize(err)
-    console.log(err)
     return new Error(err.map((e)=>{
         let msg = e.message, field: any = ""
         if(e.instancePath==="" && e.keyword==="required")

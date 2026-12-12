@@ -169,3 +169,32 @@ export const setAdminSchema = {
     }
   }
 }
+export interface PalettesRequest{
+  Querystring:{name?:string}
+}
+export const palettesSchema={
+  querystring:{
+    additionalProperties:false,
+    properties:{
+      name:{type:"string"}
+    }
+  }
+}
+export const paletteBody={
+  type:"object",
+  required:["name","colors"], additionalProperties:false,
+  properties:{
+    _id: idSchema.schema.params.properties.id,
+    name:{type:"string", maxLength:30},
+    colors:{type:"array",items:{
+      type:"object", required:["name","rgb","needsBorder"], additionalProperties:false,
+      properties:{
+        _id: idSchema.schema.params.properties.id,
+        name:{type:"string",maxLength:50},
+        rgb:{type: "string", pattern: "#[0-9A-Fa-f]{6}"},
+        needsBorder: {type:"boolean"},
+        fromTime:{type:"string",format:"date"}
+      }
+    }}
+  }
+}
