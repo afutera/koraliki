@@ -123,3 +123,19 @@ export interface publicFilterRequest{
         withoutColors?: string[]
     }
 }
+export interface RatingRequest{
+  Params:{id:string},
+  Body:{rating:number}
+}
+export const ratingRequestSchema = {
+  params:{
+      required: ["id"],
+      properties: idSchema.schema.params.properties
+    },
+  body:{
+    required:["rating"], additionalProperties: false,
+    properties:{
+      rating:{type:"number",minimum:0, maximum:5}
+    }
+  }
+}

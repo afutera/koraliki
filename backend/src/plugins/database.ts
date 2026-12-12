@@ -4,6 +4,7 @@ import fastifyPlugin from "fastify-plugin";
 import { paletteSchema } from "@schemas/Palette.js";
 import { userSchema } from "@schemas/User.js";
 import { patternSchema } from "@schemas/Pattern.js";
+import { ratingSchema } from "@schemas/Rating.js";
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -26,6 +27,7 @@ const database = async (fastify: Fastify.FastifyInstance, opt: Object) =>{
     mongoose.model("palettes",paletteSchema)
     mongoose.model("users",userSchema)
     mongoose.model("patterns", patternSchema)
+    mongoose.model("ratings",ratingSchema)
     fastify.decorate("mongooseModels",mongoose.models)
     fastify.addHook("onClose",async ()=>{
         await mongoose.disconnect()

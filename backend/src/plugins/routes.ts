@@ -4,7 +4,7 @@ import PaletteService from "@services/PaletteService.js";
 import PatternService from "@services/PatternService.js";
 import { type SavePatternRequest } from "@services/PatternService.js";
 import stream from "stream"
-import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema} from "@schemas/RequestSchemas.js"
+import {idSchema, addPatternSchema, type IdParams, addUserSchema, loginSchema, userFilterSchema, userFilterRequest, publicFilterRequest, publicFilterSchema, RatingRequest, ratingRequestSchema} from "@schemas/RequestSchemas.js"
 import { type AddPatternRequest } from "@shared/interfaces/pattern.js";
 import AuthService from "@services/AuthService.js";
 import { type RegisterRequest, type LoginRequest } from "@shared/interfaces/user.js";
@@ -167,6 +167,11 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
   fastify.put<IdParams>("/unfav/:id",{preHandler:fastify.auth([fastify.jwtIsLoggedIn])},async (req,res)=>{
       const result = await new UserInteractionService(models["users"],models["patterns"]).removeFromFavourites(req.params.id,req.currentUser!._id)
       if(result===undefined) res.status(200).send()
+      else res.status(result.errorType).send({message: result.msg})
+  })
+  fastify.post<RatingRequest>("/rate/:id",{schema:ratingRequestSchema,preHandler:fastify.auth([fastify.jwtIsLoggedIn])},async (req,res)=>{
+      const result = await new UserInteractionService(models["users"],models["patterns"],models["ratings"]).rate(req.params.id,req.currentUser!._id,req.body.rating)
+      if(typeof(result)==="string") res.status(200).send({newRating:result})
       else res.status(result.errorType).send({message: result.msg})
   })
 }

@@ -6,7 +6,7 @@ import ErrorScreen from "../ErrorScreen"
 import { isBackendError } from "@interfaces/errors"
 import "./PatternDetails.css"
 import {BeadForm4Number, BoardForm4Number} from "../../utils/Declination"
-import { useState } from "react"
+import { useState, type ChangeEvent } from "react"
 
 type PatternDetailLoaderData = {isSuccess:boolean, error:string, data: PatternWithBeadCount|null}
 
@@ -19,8 +19,10 @@ export const PatternDetailLoader = async({params}:LoaderFunctionArgs):Promise<Pa
 
 export const PatternDetail = ()=>{
     const loaded=useLoaderData<PatternDetailLoaderData>()
+    const [rating, setRating] = useState(loaded.data===null ? "":loaded.data.pattern.rating)
     const [error,setError] = useState(loaded.error)
     const redirect=useNavigate()
+    const [myRating, setMyRating] = useState(0)
 
     const downloadDoc = (url:string)=>{
         setError("")
@@ -40,16 +42,31 @@ export const PatternDetail = ()=>{
         if(isBackendError(pdf)) setError(pdf.message)
         else downloadDoc(pdf)
     }
+    const onRatingChanged = (e:ChangeEvent<HTMLInputElement>)=>{
+        const asnumber = parseFloat(e.currentTarget.value)
+        if(asnumber<0||asnumber>5) setMyRating(0)
+        else setMyRating(asnumber)
+    }
+    const onSendRating=async()=>{
+        if(loaded.data!==null){
+            const result = await PatternDetailsService.rate(loaded.data!.pattern._id!,myRating)
+            if(typeof(result)=="string") {
+                setRating(result)
+            }
+            else window.alert("Nie udało się ocenić: "+result.message)
+        }
+    }
 
     if(loaded.isSuccess) return(<div className="d-flex flex-column flex-md-row details">
         <div className="detailPanel container-fluid m-0 col-12 col-md-4">
             <h2>Tytuł: {loaded.data!.pattern.title}</h2>
             <div className="row"><p className="col-9 col-md-12 col-lg-9">Autor: <Link to={"/user/"+loaded.data!.pattern.author}>{loaded.data!.pattern.authorName}</Link></p>
-            <p className="col-3 col-md-12 col-lg-3 text-end text-md-start text-lg-end">&#9734;{loaded.data!.pattern.rating}</p>
+            <p className="col-3 col-md-12 col-lg-3 text-end text-md-start text-lg-end">&#9734;{rating}</p>
             </div>
             <div className="row"><button className="btn btn-secondary col-3 col-md-10 col-lg-3 m-1 fs-6" onClick={onDownloadInstructions}>Pobierz</button>
             <button className="btn btn-secondary col-4 col-md-10 col-lg-4 m-1" disabled>Dodaj do ulubionych</button>
-            <div className="col-4 col-md-10 col-lg-4 m-1 text-end text-md-start text-lg-end"><input type="number" min="0" max="" className="col-6"></input><button className="btn btn-secondary col-6" disabled>Oceń</button></div>
+            <div className="col-4 col-md-10 col-lg-4 m-1 text-end text-md-start text-lg-end"><input type="number" min="0" max="5" className="col-6" value={myRating} onChange={onRatingChanged}></input>
+            <button className="btn btn-secondary col-6" onClick={onSendRating}>Oceń</button></div>
             </div>
             <h2>Dane obrazu</h2>
             <div className="row"><strong className="col-3 col-md-12 col-lg-3">Wysokość: </strong><span className="col-9 col-md-12 col-lg-9">{BeadForm4Number(loaded.data!.pattern.height)} ({BoardForm4Number(loaded.data!.sizeStats.heightBoards)})</span></div>

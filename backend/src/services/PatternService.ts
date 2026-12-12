@@ -41,7 +41,6 @@ class PatternService{
             const favids = await this.getFavouriteIds(loggedInUser)
             if(typeof(favids)!=="number") favs = favids
         }
-        console.log(favs)
         if(page<1) page=1
         let findOptions: any = {isPublic: true}
         if(searchOptions.title!==undefined) findOptions.title={"$regex":new RegExp(searchOptions.title,"i")}

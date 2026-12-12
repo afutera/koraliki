@@ -42,4 +42,18 @@ export default class PatternDetailsService{
             else return {statusCode: 500, message: "Nieznany błąd"}
         }
     }
+    static async rate(patternId: string, rating:number){
+        const jwt=TokenCookie.getToken()
+        if(jwt==undefined) return {message: "Nie jesteś zalogowany"}
+        try{
+            let p= await axios.post<{newRating:string}>(import.meta.env.VITE_API_URL+`/rate/${patternId}`,{rating},{headers: {"auth":jwt}})
+            if(p.status===200&&p.data) {
+                return p.data.newRating
+            }
+            else return {statusCode: p.status, message: "Nieprzewidziany błąd"}
+        }catch(e){
+            if(axios.isAxiosError(e) && e.response) return {statusCode: e.response.status, message: e.response.data.message ?? e.response.data.error  ?? "Nie udało się ocenić"}
+            else return {statusCode: 500, message: "Nieznany błąd"}
+        }
+    }
 }
