@@ -1,9 +1,9 @@
-import type GalleryResponse from "@interfaces/GalleryResponse"
+import type GalleryResponse from "../interfaces/GalleryResponse"
 import axios from "axios";
-import type { BackendError } from "@interfaces/errors";
+import type { BackendError } from "../interfaces/errors";
 import {GalleryResponse2Map, type UnmappedShortPattern} from "../utils/BeadObject2Map";
 import TokenCookie from "../utils/TokenCookie";
-import type { PublicGallerySearchParams, UserGallerySearchParams } from "@shared/interfaces/searchParams";
+import type { PublicGallerySearchParams, UserGallerySearchParams } from "../../../shared/interfaces/searchParams";
 
 export default class GalleryPatternService{
 

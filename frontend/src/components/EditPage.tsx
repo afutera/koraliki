@@ -1,11 +1,11 @@
-import Editor from "@components/Editor/Editor"
-import { type Pattern } from "@interfaces/pattern"
+import Editor from "./Editor/Editor"
+import { type Pattern } from "../interfaces/pattern"
 import { useState } from "react"
 import EditorPatternService from "../services/EditorPatternService"
-import { isBackendError } from "@interfaces/errors"
+import { isBackendError } from "../interfaces/errors"
 import { useLoaderData, useParams, type LoaderFunctionArgs } from "react-router"
 import { ColorPickerLoader, type LoaderDataWithPicker } from "./Editor/EditorPaletteLoaders"
-import ErrorScreen from "@components/ErrorScreen"
+import ErrorScreen from "./ErrorScreen"
 
 type PatternLoaderData={isSuccess:boolean, error:string, pattern:Pattern|null}
 const extLoadPattern=async(id:string|undefined):Promise<PatternLoaderData>=>{

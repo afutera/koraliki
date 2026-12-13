@@ -1,7 +1,7 @@
 import useImage from "use-image"
 import Konva from "konva"
 import {Image as KonvaImage} from "react-konva"
-import type { BgPicture } from "@interfaces/pattern"
+import type { BgPicture } from "../../interfaces/pattern"
 import type { KonvaEventObject } from 'konva/lib/Node'
 
 //getRef: zwraca swoja referencje

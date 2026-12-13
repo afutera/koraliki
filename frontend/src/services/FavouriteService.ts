@@ -1,4 +1,4 @@
-import { type BackendError } from "@interfaces/errors";
+import { type BackendError } from "../interfaces/errors";
 import axios from "axios";
 import TokenCookie from "../utils/TokenCookie";
 

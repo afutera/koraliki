@@ -1,6 +1,6 @@
-import type {ShortColor} from "@interfaces/pattern"
-import type {PaletteHeader} from "@interfaces/palette"
-import type { BackendError } from "@interfaces/errors"
+import type {ShortColor} from "../interfaces/pattern"
+import type {PaletteHeader} from "../interfaces/palette"
+import type { BackendError } from "../interfaces/errors"
 import axios from "axios"
 
 

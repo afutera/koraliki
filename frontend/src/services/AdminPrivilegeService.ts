@@ -1,7 +1,7 @@
-import { type BackendError } from "@interfaces/errors";
+import { type BackendError } from "../interfaces/errors";
 import axios from "axios";
 import TokenCookie from "../utils/TokenCookie";
-import type { UserListElem, UserList } from "@shared/interfaces/user";
+import type { UserListElem, UserList } from "../../../shared/interfaces/user";
 
 export interface UserRow extends UserListElem<string> {}
 export interface UserListFrontend extends UserList<string> {}

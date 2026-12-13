@@ -1,7 +1,7 @@
-import EditorPaletteService from "@services/EditorPaletteService"
-import { isBackendError } from "@interfaces/errors"
-import { type PaletteHeader } from "@interfaces/palette"
-import type { ShortColor } from "@interfaces/pattern"
+import EditorPaletteService from "../../services/EditorPaletteService"
+import { isBackendError } from "../../interfaces/errors"
+import { type PaletteHeader } from "../../interfaces/palette"
+import type { ShortColor } from "../../interfaces/pattern"
 
 export type PaletteHeaderLoaderData = {isSuccess: boolean,palettes: PaletteHeader[], error: string}
 

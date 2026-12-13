@@ -1,5 +1,5 @@
-import { type BackendError } from "@interfaces/errors";
-import type { PatternWithBeadCount } from "@interfaces/pattern";
+import { type BackendError } from "../interfaces/errors";
+import type { PatternWithBeadCount } from "../interfaces/pattern";
 import axios from "axios";
 import {BeadObject2Map} from "../utils/BeadObject2Map"
 import TokenCookie from "../utils/TokenCookie";

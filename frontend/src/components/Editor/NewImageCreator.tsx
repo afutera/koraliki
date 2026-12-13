@@ -1,9 +1,9 @@
 import {useState,type ChangeEvent, type SubmitEvent } from "react"
-import {type AddPatternRequest} from "@shared/interfaces/pattern"
-import {SizeUnits, GetAllUnits, GetLabel, UnitExists} from "@shared/interfaces/patternsizeunits"
-import { isBackendError } from "@interfaces/errors"
+import {type AddPatternRequest} from "../../../../shared/interfaces/pattern"
+import {SizeUnits, GetAllUnits, GetLabel, UnitExists} from "../../../../shared/interfaces/patternsizeunits"
+import { isBackendError } from "../../interfaces/errors"
 import "./Editor.css"
-import EditorPatternService from "@services/EditorPatternService"
+import EditorPatternService from "../../services/EditorPatternService"
 import { useLoaderData, useNavigate } from "react-router"
 import {type PaletteHeaderLoaderData} from "./EditorPaletteLoaders"
 

@@ -1,8 +1,8 @@
-import { useLoaderData, useParams, useNavigate, type LoaderFunctionArgs, Link } from "react-router"
-import type { PublicUser } from "@interfaces/user"
+import { useLoaderData, useNavigate, type LoaderFunctionArgs, Link } from "react-router"
+import type { PublicUser } from "../interfaces/user"
 import { ProfileGallery, type GalleryState } from "./Galleries/ProfileGallery"
-import UserProfileService from "@services/UserProfileService"
-import { isBackendError } from "@interfaces/errors"
+import UserProfileService from "../services/UserProfileService"
+import { isBackendError } from "../interfaces/errors"
 import ErrorScreen from "./ErrorScreen"
 
 export const UserProfileLoader = async({params}:LoaderFunctionArgs):Promise<{isSuccess: boolean, error: string, user: PublicUser|undefined, authorOf: GalleryState, favouritePatterns: GalleryState, isMe: boolean, patternCount: number}>=>{

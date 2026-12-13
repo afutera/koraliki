@@ -1,6 +1,6 @@
 import { useNavigate, useRouteError } from "react-router";
 import ErrorScreen from "./ErrorScreen";
-import { isBackendError } from "@interfaces/errors";
+import { isBackendError } from "../interfaces/errors";
 
 export function ErrorBoundary(){
     const err = useRouteError()

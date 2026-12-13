@@ -1,7 +1,7 @@
-import type { UserListFrontend } from "@services/AdminPrivilegeService";
+import type { UserListFrontend } from "../../services/AdminPrivilegeService";
 import Modal, { ModalControl } from "../Modal";
 import {useRef, useState} from "react"
-import PageControl from "@components/Galleries/PageControl";
+import PageControl from "../Galleries/PageControl";
 
 export default function UserPickerModal({users,onSearch,onPicked, getToggle}
     :{users: UserListFrontend|null,onSearch:(page:number,name?:string)=>Promise<void>,onPicked:(id:string)=>void, getToggle:(t:ModalControl)=>void}){

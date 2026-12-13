@@ -1,9 +1,9 @@
-import type { UserRow, UserListFrontend } from "@services/AdminPrivilegeService"
+import type { UserRow, UserListFrontend } from "../../services/AdminPrivilegeService"
 import UserPickerModal from "./UserPickerModal"
 import { useState, useRef } from "react"
-import AdminPrivilegeService from "@services/AdminPrivilegeService"
-import { isBackendError } from "@interfaces/errors"
-import { ModalControl } from "@components/Modal"
+import AdminPrivilegeService from "../../services/AdminPrivilegeService"
+import { isBackendError } from "../../interfaces/errors"
+import { ModalControl } from "../Modal"
 
 export default function RolesTab({canRevoke, userList, refresh}:{canRevoke:boolean, userList: UserRow[], refresh: ()=>Promise<void>}){
 

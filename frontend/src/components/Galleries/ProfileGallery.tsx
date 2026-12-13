@@ -1,15 +1,15 @@
 import {useState, type MouseEvent} from "react"
 import GalleryPatternService from "../../services/GalleryPatternsService"
-import type GalleryResponse from "@interfaces/GalleryResponse"
+import type GalleryResponse from "../../interfaces/GalleryResponse"
 import MyPatternThumbnail from "../GalleryThumbnails/MyPatternThumbnail"
-import {isBackendError } from "@interfaces/errors"
+import {isBackendError } from "../../interfaces/errors"
 import {useLoaderData, useParams} from "react-router"
 import PageControl from "./PageControl"
 import ProfileGallerySearchBar from "./ProfileGallerySearchBar"
-import type { UserGallerySearchParams } from "@shared/interfaces/searchParams"
-import PublicPatternThumbnail from "@components/GalleryThumbnails/PublicPatternThumbnail"
+import type { UserGallerySearchParams } from "../../../../shared/interfaces/searchParams"
+import PublicPatternThumbnail from "../GalleryThumbnails/PublicPatternThumbnail"
 import TokenCookie from "../../utils/TokenCookie"
-import FavouriteService from "@services/FavouriteService"
+import FavouriteService from "../../services/FavouriteService"
 
 
 export type GalleryState = {isSuccess: boolean,results: GalleryResponse, error: string}

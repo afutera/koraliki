@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent, useRef } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-router";
-import {type Palette, type PaletteColor } from "@interfaces/palette";
-import AdminPaletteService from "@services/AdminPaletteService";
-import { isBackendError } from "@interfaces/errors";
-import ErrorScreen from "@components/ErrorScreen";
+import {type Palette, type PaletteColor } from "../../interfaces/palette";
+import AdminPaletteService from "../../services/AdminPaletteService";
+import { isBackendError } from "../../interfaces/errors";
+import ErrorScreen from "../ErrorScreen";
 
 interface PaletteResult{
     isSuccess: boolean,

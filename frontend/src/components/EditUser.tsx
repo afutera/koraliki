@@ -1,5 +1,5 @@
-import { isBackendError } from "@interfaces/errors";
-import UserProfileService from "@services/UserProfileService";
+import { isBackendError } from "../interfaces/errors";
+import UserProfileService from "../services/UserProfileService";
 import { useLoaderData } from "react-router";
 import { useState } from "react";
 import { type EditProfile } from "../interfaces/user";

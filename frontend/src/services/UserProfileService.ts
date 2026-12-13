@@ -1,8 +1,8 @@
-import { type BackendError } from "@interfaces/errors";
+import { type BackendError } from "../interfaces/errors";
 import axios from "axios";
 import {GalleryResponse2Map, type UnmappedShortPattern} from "../utils/BeadObject2Map"
 import TokenCookie from "../utils/TokenCookie";
-import type { PublicUser, Profile, EditProfile } from "@interfaces/user";
+import type { PublicUser, Profile, EditProfile } from "../interfaces/user";
 
 interface TempProfile {
     user: PublicUser,

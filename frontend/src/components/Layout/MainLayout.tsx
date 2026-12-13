@@ -1,7 +1,7 @@
 import { useState, useRef } from "react"
 import {Link, Outlet, useLoaderData, useNavigate } from "react-router"
-import { type JwtUser } from "@interfaces/user"
-import LoginService from "@services/LoginService"
+import { type JwtUser } from "../../interfaces/user"
+import LoginService from "../../services/LoginService"
 import { Dropdown } from "bootstrap"
 
 const Layout = ({withLogin}:{withLogin: boolean})=>{ 

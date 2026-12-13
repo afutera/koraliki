@@ -1,9 +1,9 @@
-import {type PublicGallerySearchParams} from "@shared/interfaces/searchParams.js"
+import {type PublicGallerySearchParams} from "../../../../shared/interfaces/searchParams.js"
 import { useState, type ChangeEvent, useRef } from "react"
 import { Collapse } from "bootstrap"
-import { ColorPickerLoader, PaletteColorsLoader } from "@components/Editor/EditorPaletteLoaders"
-import Modal, {ModalControl} from "@components/Modal"
-import { type PaletteHeader, type PaletteColor } from "@interfaces/palette"
+import { ColorPickerLoader, PaletteColorsLoader } from "../Editor/EditorPaletteLoaders"
+import Modal, {ModalControl} from "../Modal"
+import { type PaletteHeader, type PaletteColor } from "../../interfaces/palette"
 
 export default function SearchBar({ onSearch}:{onSearch: (params: PublicGallerySearchParams)=>any}){
 

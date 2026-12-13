@@ -1,5 +1,5 @@
 import {jwtDecode} from "jwt-decode"
-import { type JwtUser } from "@interfaces/user"
+import { type JwtUser } from "../interfaces/user"
 
 const TOKEN_COOKIE_NAME='koraliki_token'
 const EXP_COOKIE_NAME='koraliki_token_exp'

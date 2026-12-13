@@ -1,4 +1,4 @@
-import { type ShortPattern, type ShortColor } from "@interfaces/pattern"
+import { type ShortPattern, type ShortColor } from "../interfaces/pattern"
 
 export interface UnmappedShortPattern{
     _id: string,
@@ -15,7 +15,7 @@ export interface UnmappedShortPattern{
     isPublic: boolean,
     favourite?: boolean
 }
-import type GalleryResponse from "@interfaces/GalleryResponse";
+import type GalleryResponse from "../interfaces/GalleryResponse";
 
 export function BeadObject2Map(beads: any): Map<number,number>|undefined{
     const map=new Map<number,number>();

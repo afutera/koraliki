@@ -1,8 +1,8 @@
-import type EditPanelProps from "@interfaces/EditPanelProps"
-import { type EditorTools, isEditorTool} from "@interfaces/enums"
+import type EditPanelProps from "../../interfaces/EditPanelProps"
+import { type EditorTools, isEditorTool} from "../../interfaces/enums"
 import { useRef, useState, type ChangeEvent, type MouseEvent,  } from "react"
 import { useLoaderData } from "react-router"
-import {LayerTypeIcon, LayerIcon, ToolTypeIcon, BigDeleteImgIcon, BigAddImgIcon, BigAddColorIcon } from "@components/Editor/Icons"
+import {LayerTypeIcon, LayerIcon, ToolTypeIcon, BigDeleteImgIcon, BigAddImgIcon, BigAddColorIcon } from "./Icons"
 import { type LoaderDataWithPicker,PaletteColorsLoader} from "./EditorPaletteLoaders"
 
 

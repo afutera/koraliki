@@ -1,14 +1,14 @@
 import {useState} from "react"
 import GalleryPatternService from "../../services/GalleryPatternsService"
-import type GalleryResponse from "@interfaces/GalleryResponse"
-import {isBackendError, type BackendError } from "@interfaces/errors"
+import type GalleryResponse from "../../interfaces/GalleryResponse"
+import {isBackendError, type BackendError } from "../../interfaces/errors"
 import {useLoaderData} from "react-router"
 import PageControl from "./PageControl"
-import PublicPatternThumbnail from "@components/GalleryThumbnails/PublicPatternThumbnail"
+import PublicPatternThumbnail from "../GalleryThumbnails/PublicPatternThumbnail"
 import PublicGallerySearchBar from "./PublicGallerySearchBar"
 import TokenCookie from "../../utils/TokenCookie"
-import { type PublicGallerySearchParams } from "@shared/interfaces/searchParams"
-import FavouriteService from "@services/FavouriteService"
+import { type PublicGallerySearchParams } from "../../../../shared/interfaces/searchParams"
+import FavouriteService from "../../services/FavouriteService"
 
 export type GalleryState = {isSuccess: boolean,results: GalleryResponse, error: string}
 

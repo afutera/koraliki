@@ -1,4 +1,4 @@
-import { type EditorTools, type EditorLayers } from "@interfaces/enums";
+import { type EditorTools, type EditorLayers } from "../../interfaces/enums";
 import beads from "../../assets/icons/beads.svg"
 import images from "../../assets/icons/image.svg"
 import layers from "../../assets/icons/layers.svg"

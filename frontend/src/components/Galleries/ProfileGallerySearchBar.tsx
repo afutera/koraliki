@@ -1,4 +1,4 @@
-import {type UserGallerySearchParams} from "@shared/interfaces/searchParams.js"
+import {type UserGallerySearchParams} from "../../../../shared/interfaces/searchParams.js"
 import { useState, type ChangeEvent } from "react"
 
 export default function SearchBar({allowPrivate, onSearch}:{allowPrivate: boolean, onSearch: (params: UserGallerySearchParams)=>any}){

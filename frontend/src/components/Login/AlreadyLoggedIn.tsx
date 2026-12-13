@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router"
-import LoginService from "@services/LoginService"
+import LoginService from "../../services/LoginService"
 
 export default function AlreadyLoggedIn () {
     const nav = useNavigate()

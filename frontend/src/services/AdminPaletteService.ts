@@ -1,7 +1,7 @@
-import { type BackendError } from "@interfaces/errors";
+import { type BackendError } from "../interfaces/errors";
 import axios, { type AxiosResponse } from "axios";
 import TokenCookie from "../utils/TokenCookie";
-import type { Palette } from "@interfaces/palette";
+import type { Palette } from "../interfaces/palette";
 
 
 export default class AdminPaletteService{

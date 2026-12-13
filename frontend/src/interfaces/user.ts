@@ -1,5 +1,5 @@
-import {type SharedJwtUser} from "@shared/interfaces/user"
-import type { SharedPublicUser } from "@shared/interfaces/user";
+import {type SharedJwtUser} from "../../../shared/interfaces/user"
+import type { SharedPublicUser } from "../../../shared/interfaces/user";
 import type GalleryResponse from "./GalleryResponse";
 
 export interface JwtUser extends SharedJwtUser<string> {}

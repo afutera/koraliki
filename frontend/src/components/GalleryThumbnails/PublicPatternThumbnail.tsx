@@ -1,5 +1,5 @@
-import ReadOnlyCanvas from "@components/ReadOnlyCanvas"
-import type { ShortPattern } from "@interfaces/pattern"
+import ReadOnlyCanvas from "../../components/ReadOnlyCanvas"
+import type { ShortPattern } from "../../interfaces/pattern"
 import "./GalleryThumbnails.css"
 import { useNavigate } from "react-router"
 

@@ -1,4 +1,4 @@
-import LoginService from "@services/LoginService"
+import LoginService from "../../services/LoginService"
 import TokenCookie from "../../utils/TokenCookie"
 import { useState, type ChangeEvent } from "react"
 import { Link, useNavigate } from "react-router"

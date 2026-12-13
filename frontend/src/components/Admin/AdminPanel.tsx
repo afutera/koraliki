@@ -1,14 +1,14 @@
 import { useState, type MouseEvent } from "react"
-import ErrorScreen from "@components/ErrorScreen";
+import ErrorScreen from "../ErrorScreen";
 import TokenCookie from "../../utils/TokenCookie";
 import { useLoaderData, useNavigate } from "react-router";
 import RolesTab from "./RolesTab";
-import type { UserRow } from "@services/AdminPrivilegeService";
-import AdminPrivilegeService from "@services/AdminPrivilegeService";
-import { isBackendError } from "@interfaces/errors";
+import type { UserRow } from "../../services/AdminPrivilegeService";
+import AdminPrivilegeService from "../../services/AdminPrivilegeService";
+import { isBackendError } from "../../interfaces/errors";
 import { PaletteViewer, type AdminPaletteLoaderResult } from "./PaletteViewer";
-import { type Palette } from "@interfaces/palette";
-import AdminPaletteService from "@services/AdminPaletteService";
+import { type Palette } from "../../interfaces/palette";
+import AdminPaletteService from "../../services/AdminPaletteService";
 
 
 export function AdminPanel(){
