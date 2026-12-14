@@ -59,13 +59,17 @@ export const NewImageCreator = ()=>{
             <label htmlFor="title" className="col-2">Tytuł:</label>
             <input id="title" className="col-10" value={pattern.title} onChange={onChange} required/>
             <span className="error col-12">{errors.title}</span></div>
-            <div className="row" ><label htmlFor="height" className="col-2">Wysokość:</label><input className="col-4" id="height" type='number' min="1" max="256" value={pattern.height} onChange={onChange} required/>
-            <label htmlFor="width" className="col-2">Szerokość:</label><input className="col-4" id="width" type="number" min="1" max="256" value={pattern.width} onChange={onChange} required/>
+            <div className="row" ><label htmlFor="height" className="col-2">Wysokość:</label>
+                <input className="col-4" id="height" type='number' min="1" max="256" value={pattern.height} onChange={onChange} required/>
+            <label htmlFor="width" className="col-2">Szerokość:</label>
+                <input className="col-4" id="width" type="number" min="1" max="256" value={pattern.width} onChange={onChange} required/>
             <span className="error col-12">{errors.dimensions}</span></div>
-            <div className="row"><label htmlFor="unit" className="col-2">w jednostce:</label><select id="unit" className="col-4" value={pattern.unit} onChange={onChange} required>{
+            <div className="row"><label htmlFor="unit" className="col-2">w jednostce:</label>
+                <select id="unit" className="col-4" value={pattern.unit} onChange={onChange} required>{
                 units.map(x=>(<option key={"JEDN_"+x.key} value={x.key}>{x.label}</option>))
             }</select><span className="error col-12">{errors.unit}</span></div>
-            <div className="row" ><label htmlFor="palette" className="col-2">Początkowa paleta:</label><select id="palette" className="col-10" value={pattern.palette} onChange={onChange} required>
+            <div className="row" ><label htmlFor="palette" className="col-2">Początkowa paleta:</label>
+                <select id="palette" className="col-10" value={pattern.palette} onChange={onChange} required>
             {
                 palettes.map(x=>(<option key={"PAL_"+x._id} value={x._id}>{x.name}</option>))
             }

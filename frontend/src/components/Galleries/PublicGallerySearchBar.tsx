@@ -49,11 +49,11 @@ export default function SearchBar({ onSearch}:{onSearch: (params: PublicGalleryS
     }
     const onSetMinSize =(e:ChangeEvent<HTMLInputElement>)=>{
         const asint=parseInt(e.currentTarget.value)
-        setMinBoards(Math.min((maxBoards>0 ? Math.min(maxBoards,asint):asint),0))
+        setMinBoards(Math.max((maxBoards>0 ? Math.min(maxBoards,asint):asint),0))
     }
     const onSetMaxSize =(e:ChangeEvent<HTMLInputElement>)=>{
         const asint=parseInt(e.currentTarget.value)
-        setMaxBoards(Math.min(Math.max(asint,minBoards),0))
+        setMaxBoards(Math.max(Math.max(asint,minBoards),0))
     }
     const loadPalettes = async ()=>{
         if(palettes==null){
@@ -106,6 +106,7 @@ export default function SearchBar({ onSearch}:{onSearch: (params: PublicGalleryS
         modalToggle.current?.close()
     }
     const onChangePalette=async(e:ChangeEvent<HTMLSelectElement>)=>{
+        setCurrentPalette(e.currentTarget.value)
          const result = await PaletteColorsLoader(e.currentTarget.value)
             if(result.isSuccess && result.colors.length>0){
                 setCurrentColor(result.colors[0]._id!)
@@ -128,8 +129,8 @@ export default function SearchBar({ onSearch}:{onSearch: (params: PublicGalleryS
         <button className="btn btn-secondary m-1" onClick={onDropdown} aria-expanded="false" aria-controls="advancedSearch">Zaawansowane &#x23F7;</button></div>
         <div className="collapse row justify-content-start box" id="advancedSearch" ref={advancedSearch}>
             <div className="col-12 col-md-6 my-1">
-            <label className="col-3" htmlFor="minsize">Rozmiar: od</label><input type="number" id="minsize" value={minBoards>0 ? "":minBoards} onChange={onSetMinSize}/>
-            <label htmlFor="maxsize">do</label><input type="number" id="maxsize" value={maxBoards>0 ? "":maxBoards} onChange={onSetMaxSize}/>
+            <label className="col-3" htmlFor="minsize">Rozmiar: od</label><input type="number" id="minsize" value={minBoards>0 ? minBoards.toString():""} onChange={onSetMinSize}/>
+            <label htmlFor="maxsize">do</label><input type="number" id="maxsize" value={maxBoards>0 ? maxBoards.toString():""} onChange={onSetMaxSize}/>
             </div>
             <div className="col-12 col-md-6 my-1">
             <label className="col-3" htmlFor="author">Autor:</label><input id="author" className="col-9" value={author} onChange={(e)=>setAuthor(e.currentTarget.value)}/>
@@ -154,10 +155,10 @@ export default function SearchBar({ onSearch}:{onSearch: (params: PublicGalleryS
                 </select></div>
                 <div><label htmlFor="colorFilterColor" className="col-2">Kolor:</label><select id="colorFilterColor" value={currentColor ?? ""} onChange={(e)=>setCurrentColor(e.currentTarget.value)}>
                 {
-                    colors?.map(c=><option value={c._id} key={"COLOR_"+c._id}><span style={{backgroundColor:c.rgb, border:c.needsBorder?"1px solid black":"none"}}>&nbsp;</span>{c.name}</option>)
+                    colors?.map(c=><option value={c._id} key={"COLOR_"+c._id}>{c.name}</option>)
                 }
-                </select></div>
+                </select><span style={{color:colors?.find(x=>x._id==currentColor)?.rgb, border:colors?.find(x=>x._id==currentColor)?.needsBorder?"1px solid black":"none"}}>&#9632;</span></div>
             </div>
         }  onClose={()=>{}} onConfirm={onModalConfirm} getToggle={(m)=>{modalToggle.current=m}}/>
-    </div>)
+        </div>)
 }

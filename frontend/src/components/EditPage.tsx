@@ -28,9 +28,9 @@ export const EditPageLoader = async({params}:LoaderFunctionArgs):Promise<JoinedL
 
 export const EditPage = ()=>{
     const params = useParams()
-    const {pattern:lPattern} = useLoaderData<JoinedLoaderData>()
-    const [pattern,setPattern] = useState<Pattern|null>(lPattern.pattern)
-    const [error,setError] = useState(lPattern.error);
+    const loaded = useLoaderData<JoinedLoaderData>()
+    const [pattern,setPattern] = useState<Pattern|null|undefined>(loaded?.pattern?.pattern)
+    const [error,setError] = useState(loaded?.pattern?.error);
 
     const loadPattern= async ()=>{
         const loaded=await extLoadPattern(params.id)
@@ -39,6 +39,6 @@ export const EditPage = ()=>{
     }
 
     return(<>
-        {pattern===null? <ErrorScreen action="pobieraniu wzorów" errorMsg={error} onTryAgain={loadPattern}/>:<Editor pattern={pattern} reload={loadPattern}/>}
+        {pattern===null||pattern===undefined? <ErrorScreen action="pobieraniu wzorów" errorMsg={error} onTryAgain={loadPattern}/>:<Editor pattern={pattern} reload={loadPattern}/>}
     </>)
 }

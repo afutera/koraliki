@@ -34,6 +34,6 @@ export default class TokenCookie{
     static getTokenExp():Date|undefined{
         const utc=TokenCookie.getCookie(EXP_COOKIE_NAME)
         if(utc===undefined) return undefined
-        return new Date(utc)
+        return new Date(parseInt(utc)*1000)
     }
 } 

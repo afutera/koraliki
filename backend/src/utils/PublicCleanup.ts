@@ -9,7 +9,8 @@ export const checkPictures=async (model: Model<PatternTypeInternal>)=>{
     fs.readdir(PICTURE_FOLDER,async (err,files)=>{
         if(err) return
         for(let f of files){
-            if(await model.findOne({pictures:{"$elemMatch":{url:"/pictures/"+f}}})==null) fs.rm(path.join(PICTURE_FOLDER,f),()=>{})
+            if(await model.findOne({pictures:{"$elemMatch":{url:"/pictures/"+f}}})==null) 
+                fs.rm(path.join(PICTURE_FOLDER,f),()=>{})
         }
     })
 }

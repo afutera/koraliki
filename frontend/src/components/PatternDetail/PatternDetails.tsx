@@ -19,7 +19,7 @@ export const PatternDetailLoader = async({params}:LoaderFunctionArgs):Promise<Pa
 
 export const PatternDetail = ()=>{
     const loaded=useLoaderData<PatternDetailLoaderData>()
-    const [rating, setRating] = useState(loaded.data===null ? "":loaded.data.pattern.rating)
+    const [rating, setRating] = useState(loaded.data===null||loaded.data.pattern==null ? "":loaded.data.pattern.rating)
     const [error,setError] = useState(loaded.error)
     const redirect=useNavigate()
     const [myRating, setMyRating] = useState(0)
@@ -69,7 +69,9 @@ export const PatternDetail = ()=>{
             <button className="btn btn-secondary col-6" onClick={onSendRating}>Oceń</button></div>
             </div>
             <h2>Dane obrazu</h2>
-            <div className="row"><strong className="col-3 col-md-12 col-lg-3">Wysokość: </strong><span className="col-9 col-md-12 col-lg-9">{BeadForm4Number(loaded.data!.pattern.height)} ({BoardForm4Number(loaded.data!.sizeStats.heightBoards)})</span></div>
+            <div className="row"><strong className="col-3 col-md-12 col-lg-3">Wysokość: </strong>
+                <span className="col-9 col-md-12 col-lg-9">{BeadForm4Number(loaded.data!.pattern.height)} 
+                    ({BoardForm4Number(loaded.data!.sizeStats.heightBoards)})</span></div>
             <div className="row"><strong className="col-3 col-md-12 col-lg-3">Szerokość: </strong><span className="col-9 col-md-12 col-lg-9">{BeadForm4Number(loaded.data!.pattern.width)} ({BoardForm4Number(loaded.data!.sizeStats.widthBoards)})</span></div>
             <strong>Użyte kolory:</strong>
             <ul>{

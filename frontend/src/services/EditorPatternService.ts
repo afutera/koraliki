@@ -75,12 +75,12 @@ export default class EditorPatternService{
             else return {statusCode:500, message:"Nieznany błąd"}
         }
     }
-    static async EmergencySave(pattern:Pattern, files: Map<string,File>){
+    static async EmergencySave(pattern:React.RefObject<Pattern>, files: Map<string,File>){
         const jwt=TokenCookie.getToken()
         try{
-            let p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${pattern._id}/copy`,{},{headers: {"auth":jwt}})
+            let p= await axios.post<{_id: string}>(import.meta.env.VITE_API_URL+`/patterns/${pattern.current._id}/copy`,{},{headers: {"auth":jwt}})
             if(p.status===201&&p.data){
-                const copy={...pattern, _id:p.data._id, title:pattern.title.length>24?(pattern.title.substring(0,24)+"_KOPIA"):pattern.title}
+                const copy={...pattern.current, _id:p.data._id, title:pattern.current.title.length>24?(pattern.current.title.substring(0,24)+"_KOPIA"):pattern.current.title, _isPublic: false}
                 return await this.SavePattern(copy,files)
             }
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy kopii zapasowej"}

@@ -53,8 +53,10 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         const maxscrolly=Math.max(pattern.height-(ph)/(2*beadRadius),0)
         if(scale.startx>maxscrollx) xwrong=true
         if(scale.starty>maxscrolly) ywrong=true
-        const hlen=(width-2*scrollpadding-scrollwidth)*(pw)/(pattern.width*2*beadRadius), vlen=(height-2*scrollpadding-scrollwidth)*(ph)/(pattern.height*2*beadRadius)
-        let hpos=scale.startx/pattern.width*(width-2*scrollpadding-scrollwidth)+scrollpadding, vpos=scale.starty/pattern.height*(height-2*scrollpadding-scrollwidth)+scrollpadding
+        const hlen=(width-2*scrollpadding-scrollwidth)*(pw)/(pattern.width*2*beadRadius), 
+            vlen=(height-2*scrollpadding-scrollwidth)*(ph)/(pattern.height*2*beadRadius)
+        let hpos=scale.startx/pattern.width*(width-2*scrollpadding-scrollwidth)+scrollpadding, 
+            vpos=scale.starty/pattern.height*(height-2*scrollpadding-scrollwidth)+scrollpadding
         setScrollbar({hvisible,vvisible,hlen, vlen,hpos, vpos})
         if(xwrong || ywrong){
             onScroll(xwrong ? maxscrollx : scale.startx, ywrong ? maxscrolly : scale.starty)
@@ -185,47 +187,57 @@ onImgMoved: (f: BgPicture, x: number, y: number, scale: number)=>void})=>{
         <div ref={containerRef} className="editCanvas">
         <Stage x={0} y={0} height={size.height} width={size.width} ref={stageRef} draggable={drag} onDragMove={StageDrag} onDragEnd={StageDragEnd}
         onPointerClick={onClick} onMouseDown={onMouseDown} onTouchStart={onMouseDown} onMouseUp={onMouseUp} onTouchEnd={onMouseUp} onMouseMove={onMouseMove} onTouchMove={onMouseMove} onMouseEnter={onMouseEnter}>
-            <Layer key="imageLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} scaleX={size.beadRadius*2} scaleY={size.beadRadius*2} opacity={layer=="Beads" ? 0.5:1} 
-            listening={layer=="Images"}>
-                {pattern.pictures.map((img,i)=><ArrayImage key={img.name+i} img={img} draggable={imgDrag} getRef={x=>{imgRefs.current.set(img,x)}} setXYScale={onImgDrag} whenClicked={onImgClick}/>)}
+            <Layer key="imageLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} 
+                scaleX={size.beadRadius*2} scaleY={size.beadRadius*2} opacity={layer=="Beads" ? 0.5:1} listening={layer=="Images"}>
+                {pattern.pictures.map((img,i)=><ArrayImage key={img.name+i} img={img} draggable={imgDrag} getRef={x=>{imgRefs.current.set(img,x)}} 
+                    setXYScale={onImgDrag} whenClicked={onImgClick}/>)}
                 {imgScale && <Transformer rotateEnabled={false} keepRatio={true} flipEnabled={false} ref={transformer}/>}
             </Layer>
-            <Layer key="beadLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} listening={false} opacity={layer=="Beads" ? 1:0.5}>
+            <Layer key="beadLayer" x={rulerwidth-scale.startx*2*size.beadRadius} y={rulerwidth-scale.starty*2*size.beadRadius} 
+                listening={false} opacity={layer=="Beads" ? 1:0.5}>
                 {
                     size.beadRadius<=2 ? [...pattern.beads].map(([coords,color],k)=>
-                    <Rect key={k} y={Math.floor(coords/pattern.width)*size.beadRadius*2+size.beadRadius} x={(coords%pattern.width)*size.beadRadius*2+size.beadRadius} height={size.beadRadius*2} width={size.beadRadius*2}
+                    <Rect key={k} y={Math.floor(coords/pattern.width)*size.beadRadius*2+size.beadRadius} x={(coords%pattern.width)*size.beadRadius*2+size.beadRadius} 
+                        height={size.beadRadius*2} width={size.beadRadius*2}
                   fill={pattern.colors.find(x=>x.index==color)?.rgb} opacity={layer=="Beads" ? 1:0.5}/>)
                   : [...pattern.beads].map(([coords,color],k)=>
-                    <Circle key={k} y={Math.floor(coords/pattern.width)*size.beadRadius*2+size.beadRadius} x={(coords%pattern.width)*size.beadRadius*2+size.beadRadius} radius={size.beadRadius} 
-                  fill={pattern.colors.find(x=>x.index==color)?.rgb} strokeWidth={pattern.colors.find(x=>x.index==color)?.needsBorder ? 1:0} stroke={"black"}/>)
+                    <Circle key={k} y={Math.floor(coords/pattern.width)*size.beadRadius*2+size.beadRadius} 
+                        x={(coords%pattern.width)*size.beadRadius*2+size.beadRadius} radius={size.beadRadius} 
+                        fill={pattern.colors.find(x=>x.index==color)?.rgb} strokeWidth={pattern.colors.find(x=>x.index==color)?.needsBorder ? 1:0} stroke={"black"}/>)
                 }
             </Layer>
             <Layer key="borderLayer" listening={false}>
                 <Rect x={0} y={0} height={rulerwidth} width={size.width} fill="#a0a0a0"/>
                 <Rect x={0} y={0} width={rulerwidth} height={size.height} fill="#a0a0a0"/>
-                <Rect x={(pattern.width)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius} y={0} height={size.height} width={size.width-(pattern.width-scale.startx)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
-                <Rect y={(pattern.height)*2*size.beadRadius+rulerwidth-scale.starty*2*size.beadRadius} x={0} width={size.width} height={size.height-(pattern.height-scale.starty)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
+                <Rect x={(pattern.width)*2*size.beadRadius+rulerwidth-scale.startx*2*size.beadRadius} y={0} 
+                    height={size.height} width={size.width-(pattern.width-scale.startx)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
+                <Rect y={(pattern.height)*2*size.beadRadius+rulerwidth-scale.starty*2*size.beadRadius} x={0} 
+                    width={size.width} height={size.height-(pattern.height-scale.starty)*2*size.beadRadius-rulerwidth} fill="#a0a0a0"/>
             
                 {scrollbar.vvisible && <Rect x={rulerwidth+size.patternw} y={0} height={size.height} width={scrollwidth+scrollpadding} fill="#a0a0a0"/>}
                 {scrollbar.hvisible && <Rect y={rulerwidth+size.patternh} x={0} width={size.width} height={scrollwidth+scrollpadding} fill="#a0a0a0"/>}
                 {
                     grid.filter(line=>line.axis==="x" && line.coord>=scale.startx).map((line,key)=><>
-                    <Line key={'linex'+key} stroke="#a0a0a0" strokeWidth={1} points={[(line.coord-scale.startx)*size.beadRadius*2+rulerwidth, 0, (line.coord-scale.startx)*size.beadRadius*2+rulerwidth, size.height]}/>
+                    <Line key={'linex'+key} stroke="#a0a0a0" strokeWidth={1} 
+                        points={[(line.coord-scale.startx)*size.beadRadius*2+rulerwidth, 0, (line.coord-scale.startx)*size.beadRadius*2+rulerwidth, size.height]}/>
                     <Text key={'labelx'+key} stroke="#000000" fontSize={12} text={line.text} x={(line.coord-scale.startx)*size.beadRadius*2+rulerwidth-4} y={0}/>
                     </>)
-                }
-                {
+                }{
                     grid.filter(line=>line.axis==="y" && line.coord>=scale.starty).map((line,key)=><>
-                        <Line key={'liney'+key} stroke="#a0a0a0" strokeWidth={1} points={[0, (line.coord-scale.starty)*size.beadRadius*2+rulerwidth, size.width, (line.coord-scale.starty)*size.beadRadius*2+rulerwidth]}/>
-                        <Text key={'labely'+key} stroke="#000000" fontSize={12} text={line.text} x={0} y={(line.coord-scale.starty)*size.beadRadius*2+rulerwidth+4} rotation={-90}/>
+                        <Line key={'liney'+key} stroke="#a0a0a0" strokeWidth={1} 
+                            points={[0, (line.coord-scale.starty)*size.beadRadius*2+rulerwidth, size.width, (line.coord-scale.starty)*size.beadRadius*2+rulerwidth]}/>
+                        <Text key={'labely'+key} stroke="#000000" fontSize={12} text={line.text} x={0} 
+                            y={(line.coord-scale.starty)*size.beadRadius*2+rulerwidth+4} rotation={-90}/>
                     </>)
                 }
             </Layer>
             {!drag && <Layer _useStrictMode key="scrollbarLayer"> 
-                {scrollbar.hvisible && <Rect id={"hScrollbar"} x={scrollbar.hpos} y={size.height-scrollpadding-scrollwidth} height={scrollwidth} width={scrollbar.hlen} fill={"#00000080"} 
-                draggable onDragMove={OnHScrollbarMove} dragBoundFunc={(pos)=>({x: Math.max(Math.min(pos.x,size.width-scrollpadding-scrollwidth-scrollbar.hlen),scrollpadding), y:size.height-scrollpadding-scrollwidth})}/>}
-                {scrollbar.vvisible && <Rect id={"vScrollbar"} y={scrollbar.vpos} x={size.width-scrollpadding-scrollwidth} height={scrollbar.vlen} width={scrollwidth} fill={"#00000080"} 
-                draggable onDragMove={OnVScrollbarMove} dragBoundFunc={(pos)=>({y: Math.max(Math.min(pos.y,size.height-scrollpadding-scrollwidth-scrollbar.vlen),scrollpadding), x:size.width-scrollpadding-scrollwidth})}/>}
+                {scrollbar.hvisible && <Rect id={"hScrollbar"} x={scrollbar.hpos}  y={size.height-scrollpadding-scrollwidth} 
+                    height={scrollwidth} width={scrollbar.hlen} fill={"#00000080"} draggable onDragMove={OnHScrollbarMove} 
+                    dragBoundFunc={(pos)=>({x: Math.max(Math.min(pos.x,size.width-scrollpadding-scrollwidth-scrollbar.hlen),scrollpadding), y:size.height-scrollpadding-scrollwidth})}/>}
+                {scrollbar.vvisible && <Rect id={"vScrollbar"} y={scrollbar.vpos} x={size.width-scrollpadding-scrollwidth} height={scrollbar.vlen} 
+                    width={scrollwidth} fill={"#00000080"} draggable onDragMove={OnVScrollbarMove} 
+                    dragBoundFunc={(pos)=>({y: Math.max(Math.min(pos.y,size.height-scrollpadding-scrollwidth-scrollbar.vlen),scrollpadding), x:size.width-scrollpadding-scrollwidth})}/>}
             </Layer>}
         </Stage>
         </div>

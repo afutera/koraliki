@@ -14,9 +14,9 @@ const EditPanel = ({pattern, activeColor, activeTool, activeLayer, onColorChange
     const {colorpicker} = useLoaderData<LoaderDataWithPicker>()
 
     const colorIndex = Math.max(pattern.colors.findIndex(x=>x.index==activeColor.index),0)
-    const [activePalette, setActivePalette] = useState(colorpicker.palettes.length>0? 0:-1)
+    const [activePalette, setActivePalette] = useState(colorpicker.palettes.length>0? colorpicker.palettes[0]._id:"")
     const [paletteColors, setPaletteColors] = useState(colorpicker.colors)
-    const [activePaletteColor, setActivePaletteColor] = useState(colorpicker.isSuccess? 0:-1)
+    const [activePaletteColor, setActivePaletteColor] = useState(colorpicker.isSuccess && colorpicker.colors.length>0? colorpicker.colors[0]._id:"")
     const [error, setError] = useState(colorpicker.error)
     const [file, setFile] = useState<File|null>(null)
     const fileinputref=useRef<HTMLInputElement>(null)
@@ -52,31 +52,31 @@ const EditPanel = ({pattern, activeColor, activeTool, activeLayer, onColorChange
     }
     const onPaletteChanged = async (e:ChangeEvent<HTMLSelectElement>) =>{
         e.preventDefault();
-        const ind=parseInt(e.currentTarget.value)
-        setActivePalette(ind)
-        if(ind===-1||colorpicker.palettes.length<=ind){
+        setActivePalette(e.currentTarget.value)
+        const pal = colorpicker.palettes.find(x=>x._id===e.currentTarget.value)
+        if(pal===undefined){
             setError("Brak palety")
             setPaletteColors([])
-            setActivePaletteColor(-1)
+            setActivePaletteColor("")
         }else{
-            const p = await PaletteColorsLoader(colorpicker.palettes[ind]._id!);
+            const p = await PaletteColorsLoader(pal!._id!);
             setError(p.error)
             setPaletteColors(p.colors)
-            setActivePaletteColor(p.colors.length>0? 0:-1)
+            setActivePaletteColor(p.colors.length>0? p.colors[0]._id:"")
         }
     }
     const onPaletteColorChanged = (e:ChangeEvent<HTMLSelectElement>) =>{
         e.preventDefault();
-        const ind=parseInt(e.currentTarget.value)
-        setActivePaletteColor(ind)
+        setActivePaletteColor(e.currentTarget.value)
     }
     const onAddColorModal=()=>{
         modalToggle.current?.show()
     }
     const onNewColorAdded=()=>{
         modalToggle.current?.close()
-        if(paletteColors.length>activePaletteColor){
-            onNewColor(paletteColors[activePaletteColor]);
+        const color = paletteColors.find(x=>x._id==activePaletteColor)
+        if(color!==undefined){
+            onNewColor(color);
         }
     }
     const onNameChanged=(e:ChangeEvent<HTMLInputElement>)=>{

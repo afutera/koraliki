@@ -50,11 +50,6 @@ export const ProfileGallery = ()=>{
         setResults(x.results); setError(x.error)
     }
 
-    const LoadCorrectTab = (page: number|undefined, filter: UserGallerySearchParams)=>{
-        if(favTab) return LoadProfileFavGallery(params.id,page,filter).then(y=>{setState(y)})
-        else return LoadProfileAuthorGallery(params.id,page,filter).then(y=>{setState(y)})
-    }
-
     const onDelete=(id: string)=>{
         if(!window.confirm("Czy na pewno chcesz nieodwracalnie usunąć wzór?")) return
         GalleryPatternService.DeletePattern(id).then(x=>{
@@ -95,9 +90,16 @@ export const ProfileGallery = ()=>{
         })
     }
 
+    const LoadCorrectTab = (page: number|undefined, filter: UserGallerySearchParams)=>{
+        if(favTab) return LoadProfileFavGallery(params.id,page,filter).then(y=>{setState(y)})
+        else return LoadProfileAuthorGallery(params.id,page,filter).then(y=>{setState(y)})
+    }
+
     return (<div className="Gallery">
-        <button className={"btn mx-1 "+(favTab?" btn-secondary":"btn-primary")} onClick={changeTab} id="authortabbtn">Dzieła użytkownika</button>
-        <button className={"btn mx-1 "+(favTab?" btn-primary":"btn-secondary")} id="favtabbtn" onClick={changeTab}>Ulubione</button>
+        <button className={"btn mx-1 "+(favTab?" btn-secondary":"btn-primary")} 
+            onClick={changeTab} id="authortabbtn">Dzieła użytkownika</button>
+        <button className={"btn mx-1 "+(favTab?" btn-primary":"btn-secondary")} 
+            id="favtabbtn" onClick={changeTab}>Ulubione</button>
         <h2 className="text-center">{favTab ? "Ulubione użytkownika":"Wzory użytkownika"}</h2>
         <ProfileGallerySearchBar allowPrivate={isMe && !favTab} onSearch={onSearch}/>
         <PageControl current={results.pageNo} pageCount={results.pageCount} onChangePage={onChangePage}/>
@@ -105,7 +107,8 @@ export const ProfileGallery = ()=>{
             results.results.length==0 && error==="" ? <p>Nic tu jeszcze nie ma.</p>:
             results.results.map(x=> (isMe && !favTab)? 
                 <MyPatternThumbnail key={"pattern_"+x._id} pattern={x} onDelete={onDelete} onCopy={onCopy}/>
-                :<PublicPatternThumbnail key={"pattern_"+x._id} pattern={x} currentUserId={me===undefined ? undefined:me._id} onFav={onFav}/>
+                :<PublicPatternThumbnail key={"pattern_"+x._id} pattern={x} 
+                    currentUserId={me===undefined ? undefined:me._id} onFav={onFav}/>
             )
         }
         </div>

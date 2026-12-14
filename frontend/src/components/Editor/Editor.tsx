@@ -31,6 +31,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
     const modalToggle=useRef<null|ModalControl>(null)
     const isSmall=useMedia({maxWidth:"767px"})
     const emergencySaveId=useRef(0)
+    const emergencySavePatternCopy=useRef(pattern)
 
     const isUnsaved=():boolean=>{return saveProgress!=="Done"}
 
@@ -38,7 +39,8 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         useCallback(isUnsaved,[saveProgress])
     );
     useEffect(()=>{
-        if(blocker.state=="blocked") ShowModal({...DIRTYMODAL, onConfirm: ()=>{blocker.proceed();}, onClose: ()=>{blocker.reset();}})
+        if(blocker.state=="blocked") 
+            ShowModal({...DIRTYMODAL, onConfirm: ()=>{blocker.proceed();}, onClose: ()=>{blocker.reset();}})
     },[blocker.state])
     useEffect(()=>{
         const beforeunload= (e:Event)=>{e.preventDefault(); return DIRTYMODAL.title+" "+DIRTYMODAL.text}
@@ -46,7 +48,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
             window.addEventListener("beforeunload",beforeunload)
             const toSessionEnd=TokenCookie.getTokenExp()
             if(toSessionEnd!==undefined){
-                emergencySaveId.current=setTimeout(()=>EditorPatternService.EmergencySave(_pattern,unsavedFiles.current),toSessionEnd.getTime()-Date.now()-15000)
+                emergencySaveId.current=setTimeout(emergencySave,toSessionEnd.getTime()-Date.now()-15000)
             }
         }
         return ()=>{
@@ -54,6 +56,10 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
             clearTimeout(emergencySaveId.current)
         }
     },[saveProgress])
+    const emergencySave=()=>{
+        EditorPatternService.EmergencySave(emergencySavePatternCopy,unsavedFiles.current)
+    }
+    useEffect(()=>{emergencySavePatternCopy.current=_pattern},[_pattern])
 
     const PlaceNewBead = (a: number) =>{
         _pattern.beads.set(a,currentColor.index)
@@ -79,14 +85,14 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
             for(let i=from+1; i<=to-1; i++) coords.push(i)
         }else{
             if(toy-fromy>=(tox>fromx ? tox-fromx:fromx-tox)){
-                const a=(fromx-tox)/(fromy-toy)
+                const tan=(fromx-tox)/(fromy-toy)
                 let x=fromx
                 for(let i=fromy+1; i<=toy-1; i++){
-                    x+=a
+                    x+=tan
                     coords.push(i*_pattern.width+Math.round(x))
                 }
             }else{
-                const a=(fromy-toy)/(fromx-tox)
+                const tan=(fromy-toy)/(fromx-tox)
                 let y=fromy, start=fromx, end=tox
                 if(fromx>tox){
                     y=toy
@@ -94,7 +100,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
                     end=fromx
                 }
                 for(let i=start+1; i<=end-1; i++){
-                    y+=a
+                    y+=tan
                     coords.push(i+_pattern.width*Math.round(y))
                 }
             }
@@ -196,7 +202,7 @@ const Editor = ({pattern, reload}:{pattern: Pattern, reload: ()=>void})=>{
         f.y=y;
         f.scale=scale;
         setSaveProgress("NotStarted")
-        setPattern({...pattern})
+        setPattern({..._pattern})
     }
     const onSave = async ()=>{
         setSaveProgress("InProgress")

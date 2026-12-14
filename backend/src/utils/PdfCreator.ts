@@ -28,7 +28,8 @@ export default class PdfCreator{
     }
 
     async Pattern2TemplatePdf():Promise<Uint8Array|string>{
-        const widthPages = Math.ceil(this.pattern.width/PAGE_WIDTH_BEADS), heightPages=Math.ceil(this.pattern.height/PAGE_HEIGHT_BEADS)
+        const widthPages = Math.ceil(this.pattern.width/PAGE_WIDTH_BEADS), 
+            heightPages=Math.ceil(this.pattern.height/PAGE_HEIGHT_BEADS)
         const pages: Array<Array<Array<[number,number,number]>>> =[]
         for(let y=0;y<heightPages;y++){
             const row:Array<Array<[number,number,number]>>=[]
@@ -39,7 +40,9 @@ export default class PdfCreator{
             const coord = parseInt(bead[0])
             const y=Math.floor(coord/this.pattern.width), x=coord%this.pattern.width
             if(y<this.pattern.height&&x<this.pattern.width){
-                pages[Math.floor(y/PAGE_HEIGHT_BEADS)][Math.floor(x/PAGE_WIDTH_BEADS)].push([x%PAGE_WIDTH_BEADS,y%PAGE_HEIGHT_BEADS,bead[1]])
+                const pageRowNo=Math.floor(y/PAGE_HEIGHT_BEADS),
+                    pageColNo = Math.floor(x/PAGE_WIDTH_BEADS)
+                pages[pageRowNo][pageColNo].push([x%PAGE_WIDTH_BEADS,y%PAGE_HEIGHT_BEADS,bead[1]])
             }
         }
         const doc=new PDFDocument({autoFirstPage: false, info:{Title:"Szablon wzoru "+this.pattern.title}})
@@ -69,7 +72,6 @@ export default class PdfCreator{
         const x =doc.page.width-doc.page.margins.right-1.5*FONTSIZE
         let y=doc.y+doc.heightOfString(boards,{width:x})
         const listitems=[boards]
-        //const boxes:{y:number,fill:string,stroke:boolean}[] = []
         for(let color of this.colorCounts){
             const li = `${color.count} x ${color.desc}`
             listitems.push(li)
@@ -140,7 +142,8 @@ export default class PdfCreator{
         const RADIUS=BEAD_SIZE/2
         page.forEach(bead=>{
             const color = this.pattern.colors.find(x=>x.index===bead[2])
-            doc.fillColor(color?.rgb ?? "black").strokeColor(color?.needsBorder ? "black":(color?.rgb ?? "black")).circle((1.5+bead[0])*BEAD_SIZE,start+(1.5+bead[1])*BEAD_SIZE,RADIUS).fillAndStroke()
+            doc.fillColor(color?.rgb ?? "black").strokeColor(color?.needsBorder ? "black":(color?.rgb ?? "black"))
+                .circle((1.5+bead[0])*BEAD_SIZE,start+(1.5+bead[1])*BEAD_SIZE,RADIUS).fillAndStroke()
         })
     }
 }

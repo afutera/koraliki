@@ -110,7 +110,6 @@ export function PaletteEdit(){
         }
         setErr("")
         setEdited(null); setEditColorName(""), setDateStart(""); setDateEnd(""); setRgb(""); setNeedsBorder(false)
-
     }
     const onSavePalette=async ()=>{
         if(palette!.name.length<0 ||palette!.name.length>30){

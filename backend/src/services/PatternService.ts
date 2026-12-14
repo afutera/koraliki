@@ -143,7 +143,8 @@ class PatternService{
         return results
     }
 
-    async GetPatternForView(pattern: Types.ObjectId|string, user: Types.ObjectId|string|undefined):Promise<ShortPattern|404|403>{
+    async GetPatternForView(pattern: Types.ObjectId|string, user: Types.ObjectId|string|undefined)
+    :Promise<ShortPattern|404|403>{
         if(typeof pattern ==="string") pattern=new Types.ObjectId(pattern)
         if(typeof user ==="string") user=new Types.ObjectId(user)
         let p = await this.model.findById(pattern);
@@ -154,10 +155,12 @@ class PatternService{
             let{ pictures, ratingsCount, ratingsSum, author, ...el}={...p._doc}
             if(ratingsSum==undefined) ratingsSum=0;
             if(ratingsCount==undefined) ratingsCount=0;
-            return {...el, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), author: author._id, authorName: author.username}
+            return {...el, rating: ratingsCount==0 ? 0:+(ratingsSum/ratingsCount).toFixed(1), 
+                author: author._id, authorName: author.username}
         }else return 403
     }
-    async GetPatternForEdit(pattern: Types.ObjectId|string, user: Types.ObjectId|string):Promise<PatternTypeEdit|404|403>{
+    async GetPatternForEdit(pattern: Types.ObjectId|string, user: Types.ObjectId|string)
+    :Promise<PatternTypeEdit|404|403>{
         if(typeof pattern ==="string") pattern=new Types.ObjectId(pattern)
         if(typeof user ==="string") user=new Types.ObjectId(user)
         let p = await this.model.findById(pattern,{ratingsCount:0,ratingsSum:0});
@@ -166,7 +169,8 @@ class PatternService{
             return p
         }else return 403
     }
-    async GetPatternPdf(patternId: Types.ObjectId|string, user: Types.ObjectId|string|undefined):Promise<Uint8Array|404|403|Error>{
+    async GetPatternPdf(patternId: Types.ObjectId|string, user: Types.ObjectId|string|undefined)
+    :Promise<Uint8Array|404|403|Error>{
         const pattern = await this.GetPatternForView(patternId,user)
         if(typeof(pattern)=="number") return pattern
         const helper = new PdfCreator(pattern)
@@ -182,7 +186,8 @@ class PatternService{
         if(typeof(pdf)==="string") return new Error(pdf)
         return pdf
     }
-    async getPatternWithBeadCount(pattern: Types.ObjectId|string, user: Types.ObjectId|string|undefined):Promise<PatternWithBeadCount|number>{
+    async getPatternWithBeadCount(pattern: Types.ObjectId|string, user: Types.ObjectId|string|undefined)
+    :Promise<PatternWithBeadCount|number>{
         if(this.helpPaletteService===undefined) return 500
         let result=await this.GetPatternForView(pattern,user)
         if(typeof result == "number") return result
@@ -195,7 +200,8 @@ class PatternService{
         let withcolordata: {index:number,count:number, rgb: string, desc:string, needsBorder: boolean}[] = []
         for(let col of result.colors){
             let info=await this.helpPaletteService?.getColorDataWithPalette(col.idInPalettes)
-            withcolordata.push({index: col.index, count:colorStats.get(col.index)??0, rgb: col.rgb, needsBorder: col.needsBorder, desc: info===undefined ? col.name:(info.name+" - "+info.colors.name)})
+            withcolordata.push({index: col.index, count:colorStats.get(col.index)??0, rgb: col.rgb, 
+                needsBorder: col.needsBorder, desc: info===undefined ? col.name:(info.name+" - "+info.colors.name)})
         }
         return {pattern: result, colorStats: withcolordata, sizeStats: {heightBoards, widthBoards}}
     }
@@ -217,7 +223,8 @@ class PatternService{
             return copy._id
         }else return 403
     }
-    async AddPattern(title: string, author: Types.ObjectId|string, height: number, width: number, unit: string, palette: Types.ObjectId|string) : Promise<Types.ObjectId|Error>{
+    async AddPattern(title: string, author: Types.ObjectId|string, height: number, width: number, unit: string, palette: Types.ObjectId|string) 
+    : Promise<Types.ObjectId|Error>{
         if(this.helpPaletteService===undefined) return new Error("Nie dostarczono palet")
         if(!SizeUnitConversion.UnitExists(unit)) return new Error("Nieznana jednostka.")
         width=SizeUnitConversion.Convert2Beads(unit,width)
@@ -238,7 +245,8 @@ class PatternService{
         await pattern.save()
         return pattern._id
     }
-    async UpdatePattern(id: Types.ObjectId|string, user: Types.ObjectId|string, req: SavePatternRequest): Promise<true|{code:number,err:string}>{
+    async UpdatePattern(id: Types.ObjectId|string, user: Types.ObjectId|string, req: SavePatternRequest)
+    : Promise<true|{code:number,err:string}>{
         if(this.helpPaletteService===undefined) return {code:500, err:"Nie dostarczono palet"}
         for (let f of req.files.entries()) {
             if(f[1].type!=="image/png"&&f[1].type!="image/jpeg") return {code:400,err:`Plik ${f[0]} musi być .png lub .jpg`}
@@ -254,7 +262,8 @@ class PatternService{
         const remove: number[]=[]
         for(const x of reqpattern.colors){
             if(!beadmapforfilter.some(y=>y[1]===x.index)) remove.push(x.index)
-            else if(!(await this.helpPaletteService.CheckIfColorExists(x.idInPalettes))) return {code:400,err:`Brak koloru ${x.name} w paletach`}
+            else if(!(await this.helpPaletteService.CheckIfColorExists(x.idInPalettes))) 
+                return {code:400,err:`Brak koloru ${x.name} w paletach`}
         }
         reqpattern.colors=reqpattern.colors.filter(x=>!remove.includes(x.index))
         const translate=reqpattern.colors.map(x=>x.index)
@@ -284,7 +293,8 @@ class PatternService{
         found.title=reqpattern.title
         found.isPublic=reqpattern.isPublic
         found.beads=reqpattern.beads
-        found.colors=reqpattern.colors.map(x=>({...x, _id: x._id===undefined?undefined:new Types.ObjectId(x._id), idInPalettes: new Types.ObjectId(x.idInPalettes)}))
+        found.colors=reqpattern.colors.map(x=>({...x, _id: x._id===undefined?undefined:new Types.ObjectId(x._id), 
+            idInPalettes: new Types.ObjectId(x.idInPalettes)}))
         found.pictures=reqpattern.pictures.map(x=>({...x, _id: x._id===undefined?undefined:new Types.ObjectId(x._id)}))
         await found.save()
         return true

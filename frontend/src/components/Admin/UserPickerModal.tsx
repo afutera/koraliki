@@ -19,12 +19,14 @@ export default function UserPickerModal({users,onSearch,onPicked, getToggle}
 
     return(<Modal id="userPickerModal" title="Komu nadać prawa administratora?" onClose={()=>{}} onConfirm={onUserPicked} text={
             <div className="container"><div className="searchBar p-1 row align-middle"><label htmlFor="name" className="col-3 d-inline-block">Szukaj:</label>
-            <input value={name} onChange={e=>setName(e.currentTarget.value)} id="name" className="col-8"/><button className="btn btn-secondary col-1" onClick={onSearchBtnClicked}>&#x2315;</button></div>
+            <input value={name} onChange={e=>setName(e.currentTarget.value)} id="name" className="col-8"/>
+                <button className="btn btn-secondary col-1" onClick={onSearchBtnClicked}>&#x2315;</button></div>
             {users==null? <>Błąd przy pobieraniu</>:<>
             <PageControl current={users.pageNo} pageCount={users.pageCount} onChangePage={async page=>{onSearch(page,nameForSearch.current)}}/>
             <div className="overflow-auto">
                 {users.users.length==0? <>Brak użytkowników</>:users.users.map(u=>
-                    <button className="btn btn-light d-block w-100" key={"USER_"+u._id} style={current===u._id?{backgroundColor:"#bea6ff"}:{}} onClick={()=>setCurrent(u._id)}>{u.username}</button>
+                    <button className="btn btn-light d-block w-100" key={"USER_"+u._id} 
+                        style={current===u._id?{backgroundColor:"#bea6ff"}:{}} onClick={()=>setCurrent(u._id)}>{u.username}</button>
                 )}
             </div>
             </>}</div>

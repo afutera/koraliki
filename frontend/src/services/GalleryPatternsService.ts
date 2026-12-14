@@ -15,17 +15,22 @@ export default class GalleryPatternService{
         if(filters.sortOrder!==undefined) queryString+=`&sortOrder=${filters.sortOrder}`
         if(filters.minBoards!==undefined) queryString+=`&minBoards=${filters.minBoards}`
         if(filters.maxBoards!==undefined) queryString+=`&maxBoards=${filters.maxBoards}`
-        if(filters.withColors!=undefined) queryString+=filters.withColors.reduce((prev,curr)=>prev+`&withColors=${encodeURI(curr)}`,"")
-        if(filters.withoutColors!=undefined) queryString+=filters.withoutColors.reduce((prev,curr)=>prev+`&withoutColors=${encodeURI(curr)}`,"")
+        if(filters.withColors!=undefined) 
+            queryString+=filters.withColors.reduce((prev,curr)=>prev+`&withColors=${encodeURI(curr)}`,"")
+        if(filters.withoutColors!=undefined) 
+            queryString+=filters.withoutColors.reduce((prev,curr)=>prev+`&withoutColors=${encodeURI(curr)}`,"")
+        const url = import.meta.env.VITE_API_URL+"/patterns/all"+(queryString.length>0?"?"+queryString.substring(1):"")
         const jwt=TokenCookie.getToken()
         try{
-            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(import.meta.env.VITE_API_URL+`/patterns/all`+(queryString.length>0?"?"+queryString.substring(1):""),{headers: {"auth":jwt}})
+            let p= await axios.get<{pageNo: number, pageCount: number,results: [UnmappedShortPattern]}>(url,{headers: {"auth":jwt}})
             if(p.status===200&&p.data){
                 return GalleryResponse2Map(p.data)
             }
             else return {statusCode: p.status, message: "Nieprzewidziany błąd przy pobieraniu wzorów"}
         }catch(e){
-            if(axios.isAxiosError(e) && e.response) return {statusCode: e.response.status, message: e.response.data.message ?? e.response.data.error  ?? "Nie udało się pobrać wzorów"}
+            if(axios.isAxiosError(e) && e.response) 
+                return {statusCode: e.response.status, 
+                    message: e.response.data.message ?? e.response.data.error  ?? "Nie udało się pobrać wzorów"}
             else return {statusCode: 500, message: "Nieznany błąd"}
         }
     }

@@ -76,13 +76,17 @@ export default function decode(jsonPattern: string): SavePattern|Error{
             colors: [], pictures: [], beads: new Map<string,number>()
         }
         objPattern.colors.forEach((x: any)=>{
-            res.colors.push({name: x.name, idInPalettes: x.idInPalettes, rgb: x.rgb, needsBorder: x.needsBorder, index: x.index})
+            res.colors.push({name: x.name, idInPalettes: x.idInPalettes, rgb: x.rgb, 
+                needsBorder: x.needsBorder, index: x.index})
         })
         for(let key in objPattern.beads){
             let nr = parseInt(key)
-            if(isNaN(nr)) return new Error(`Współrzędna koralika '${key}' nie jest liczbą całkowitą`)
-            if(typeof objPattern.beads[key]!=="number") return new Error(`Indeks koloru koralika na ${key} to '${objPattern.beads[key]}', nie jest liczbą całkowitą`)
-            if(res.colors.findIndex(x=>x.index===objPattern.beads[key])==-1) return new Error(`Koralik na ${key} ma nieistniejący kolor`)
+            if(isNaN(nr)) 
+                return new Error(`Współrzędna koralika '${key}' nie jest liczbą całkowitą`)
+            if(typeof objPattern.beads[key]!=="number") 
+                return new Error(`Indeks koloru koralika na ${key} to '${objPattern.beads[key]}', nie jest liczbą całkowitą`)
+            if(res.colors.findIndex(x=>x.index===objPattern.beads[key])==-1) 
+                return new Error(`Koralik na ${key} ma nieistniejący kolor`)
             res.beads.set(key,objPattern.beads[key])
         }
         let errstring=""

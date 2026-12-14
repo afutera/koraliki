@@ -23,7 +23,7 @@ class AuthService{
     }
     encodeJwt(user:UserType){
         const payload={_id:user._id,username:user.username,isAdmin:user.isAdmin,isMainAdmin:user.isMainAdmin??false}
-        return this.jwt.sign(payload,{expiresIn:"1h"})
+        return this.jwt.sign(payload,{expiresIn:"180s"})
     }
 
     async GetUserFromToken(jwtToken: string): Promise<AuthUserInfo|Error>{
@@ -63,21 +63,26 @@ class AuthService{
         if(!(await this.verifyHash(request.password,user.password))) return false
         return this.encodeJwt(user)
     }
-    async setIsAdmin(editedUserId:Types.ObjectId|string, isAdmin:boolean, editingUserId: Types.ObjectId|string):Promise<{code:number,message:string}|undefined>
+    async setIsAdmin(editedUserId:Types.ObjectId|string, isAdmin:boolean, editingUserId: Types.ObjectId|string)
+    :Promise<{code:number,message:string}|undefined>
     {
         if(typeof(editedUserId)=="string") editedUserId=new Types.ObjectId(editedUserId);
-        if(editedUserId.equals(editingUserId)) return {code:400, message:"Użytkownik nie może zmieniać własnych uprawnień"}
+        if(editedUserId.equals(editingUserId)) 
+            return {code:400, message:"Użytkownik nie może zmieniać własnych uprawnień"}
         const editedUser = await this.model.findById(editedUserId)
         if(editedUser==null) return {code:404, message:"Edytowany użytkownik nie istnieje"}
         if(typeof(editingUserId)=="string") editingUserId=new Types.ObjectId(editingUserId);
         const editingUser = await this.model.findById(editingUserId)
         if(editingUser==null) return {code:404, message:"Edytujący użytkownik nie istnieje"}
         if(isAdmin){
-            if(!editingUser.isAdmin) return {code:403, message:"Brak uprawnień do nadawania administratora"}
+            if(!editingUser.isAdmin) 
+                return {code:403, message:"Brak uprawnień do nadawania administratora"}
         }
         else{
-            if(!editingUser.isMainAdmin) return {code:403, message:"Brak uprawnień do odbierania administratora"}
-            if(editedUser.isMainAdmin) return {code:400, message:"Nie można odebrać uprawnień administratora głównemu administratorowi"}
+            if(!editingUser.isMainAdmin) 
+                return {code:403, message:"Brak uprawnień do odbierania administratora"}
+            if(editedUser.isMainAdmin) 
+                return {code:400, message:"Nie można odebrać uprawnień administratora głównemu administratorowi"}
         }
         editedUser.isAdmin=isAdmin
         await editedUser.save();

@@ -20,7 +20,8 @@ export default class UserInteractionService{
         const user = await this.userModel.findById(userId)
         if(user===null) return {msg:"Brak użytkownika",errorType:404}
         if(typeof(patternId)=="string") patternId=new Types.ObjectId(patternId)
-        if(!(await this.patternModel.exists({_id:patternId}))) return {msg:"Brak wzoru",errorType:404}
+        if(!(await this.patternModel.exists({_id:patternId, isPublic:true}))) 
+            return {msg:"Brak wzoru",errorType:404}
         const alreadyExists=user.favouritePatterns.find(x=>x.equals(patternId))
         if(alreadyExists!==undefined) return {msg:"Wzór już jest w ulubionych",errorType:400}
         user.favouritePatterns.push(patternId)
@@ -39,7 +40,7 @@ export default class UserInteractionService{
         if(rating<0 && rating>5) return {msg:"Dozwolone oceny 0-5",errorType:400}
         if(this.ratingModel===undefined) return {msg:"Nie dostarczono ocen",errorType:500}
         if(typeof(userId)=="string") userId=new Types.ObjectId(userId)
-        if(!(await this.userModel.exists({_id:userId}))) return {msg:"Brak wzoru",errorType:404}
+        if(!(await this.userModel.exists({_id:userId}))) return {msg:"Brak użytkownika",errorType:404}
         if(typeof(patternId)=="string") patternId=new Types.ObjectId(patternId)
         const pattern = await this.patternModel.findById(patternId)
         if(pattern==null) return {msg:"Brak wzoru",errorType:404}

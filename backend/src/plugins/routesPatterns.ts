@@ -59,10 +59,10 @@ async function routes (fastify: Fastify.FastifyInstance, opt: Object) {
       if(typeof result == "number") res.code(result).send({message: result==404 ? "Nie znaleziono obrazu":"Obraz innego użytkownika"})
       else res.code(200).send(result)
   })
-  fastify.get<IdParams>("/patterns/:id/withcount",{schema: idSchema.schema, preHandler: fastify.auth([fastify.jwtIsLoggedIn])}, async (req,res)=>{
+  fastify.get<IdParams>("/patterns/:id/withcount",{schema: idSchema.schema, preHandler: fastify.auth([fastify.jwtCheckButAllow])}, async (req,res)=>{
       const service=new PatternService(models["patterns"])
       service.setPaletteService(new PaletteService(models["palettes"]))
-      const result = await service.getPatternWithBeadCount(req.params.id, req.currentUser!._id);
+      const result = await service.getPatternWithBeadCount(req.params.id, req.currentUser===undefined ? undefined:req.currentUser!._id);
       if(typeof result == "number") res.code(result).send({message: result==404 ? "Nie znaleziono obrazu":(result==403?"Obraz innego użytkownika":"Błąd serwera")})
       else res.code(200).send(result)
   })

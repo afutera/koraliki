@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Fastify, {FastifyError} from "fastify";
+import Fastify from "fastify";
 import fastifyPlugin from "fastify-plugin";
 import { paletteSchema } from "@schemas/Palette.js";
 import { userSchema } from "@schemas/User.js";
