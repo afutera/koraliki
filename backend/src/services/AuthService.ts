@@ -23,7 +23,7 @@ class AuthService{
     }
     encodeJwt(user:UserType){
         const payload={_id:user._id,username:user.username,isAdmin:user.isAdmin,isMainAdmin:user.isMainAdmin??false}
-        return this.jwt.sign(payload,{expiresIn:"180s"})
+        return this.jwt.sign(payload,{expiresIn:"1h"})
     }
 
     async GetUserFromToken(jwtToken: string): Promise<AuthUserInfo|Error>{
